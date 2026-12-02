@@ -49,6 +49,12 @@ trap cleanup EXIT
   sudo -n docker compose version
 } > "$evidence/environment.txt"
 
+docker_api=$(sudo -n docker version --format '{{.Server.APIVersion}}')
+if [[ $(printf '%s\n' 1.49 "$docker_api" | sort -V | head -1) != 1.49 ]]; then
+  printf 'The pinned fabric requires Docker Engine 28.1 or later (API 1.49)\n' >&2
+  exit 1
+fi
+
 git init -q "$work/multicast"
 git -C "$work/multicast" fetch -q --depth=1 https://github.com/lightwebinc/multicast-test.git "$multicast_commit"
 git -C "$work/multicast" checkout -q --detach FETCH_HEAD
