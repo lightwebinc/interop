@@ -1,0 +1,41 @@
+name: ISI-5 V008 independent lane observation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/isi5-v008-qualification.yml'
+      - 'infra/isi5/v008/**'
+permissions:
+  contents: read
+jobs:
+  observe:
+    name: Linux/amd64 repetition ${{ matrix.repetition }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        repetition: [1, 2]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: infra/isi5/v008
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - name: Install passive observation tools
+        run: |
+          sudo -n apt-get update -qq
+          sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tcpdump tshark
+      - name: Run and replay the targeted lane observation
+        run: bash infra/isi5/v008/run.sh "$RUNNER_TEMP/v008-work" "$RUNNER_TEMP/v008-evidence"
+      - name: Preserve the observation and any failed attempt
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: isi5-v008-${{ github.run_attempt }}-${{ matrix.repetition }}
+          path: ${{ runner.temp }}/v008-evidence
+          if-no-files-found: error
+          retention-days: 90
