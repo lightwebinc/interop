@@ -71,7 +71,7 @@ umask 077
 "$work/fixture-tool" keygen -out "$work/fixture-key.json" >/dev/null
 "$work/fixture-tool" fund -key "$work/fixture-key.json" -rpc "$rpc" -blocks 102 | tail -1
 "$work/fixture-tool" ef -key "$work/fixture-key.json" -rpc "$rpc" -asset "http://$gateway:8090" \
-  -count 1 -out "$work/fixture-set.json" | tail -1
+  -count 1 -out "$work/fixture.json" | tail -1
 "$multicast/broadcaster/up.sh" fabric-only "$work"
 python3 "$multicast/record-profile.py" "$evidence/profile.json" "$work"
 
@@ -93,8 +93,9 @@ import sys
 
 work, evidence, toolchain, lab, addresses, interface, method = sys.argv[1:]
 work, evidence, method = Path(work), Path(evidence), Path(method)
-fixture_set = json.loads((work / 'fixture-set.json').read_bytes())
-fixture, = fixture_set['fixtures']
+fixture = json.loads((work / 'fixture.json').read_bytes())
+if fixture['schema'] != 'tpnil-arcade-teranode-fixture@1.0.0':
+    raise ValueError('unexpected single Extended Format fixture schema')
 payload = bytes.fromhex(fixture['efHex'])
 profile_bytes = (evidence / 'profile.json').read_bytes()
 arcade = json.loads(profile_bytes)['arcade']
