@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 candidate — optional wallet profile semantics
+
+- Add opt-in ISI-6@0.1.0 with ten UMP/profile continuity flows, independent of core ISI-4 acceptance.
+- Add digest-bound engineering observation evaluation, a labelled synthetic pack and seeded regression tests; no native SUT result or certification is issued.
+- Add v0.2 catalog/index schemas and preserve original v0.1 contracts and historical program artifacts.
+
 ## Unreleased
 
 - Add ISI-5 0.1.0, multicast transaction and object delivery, with twelve draft vectors, and its environment ITCVE-2 0.1.0. Retain twenty component qualifications: fourteen for the multicast harness, one for the BRC-22 submit boundary, four for the portable joined configuration (V008 to V011 with its ready and restore conditions), and one for the delivery edge's repair. Add the Teranode regtest profile TPNIL-TERANODE-REGTEST-2 (Teranode v0.16.0) for the joined configuration. The joined runs observe byte identity on the transaction, subtree and block lanes, and V010 runs on shard-listener v1.36.1. Register both in the program index, schemas and repository check.

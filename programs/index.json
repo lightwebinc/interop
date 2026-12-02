@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.1.0",
+  "schemaVersion": "0.2.0",
   "programs": [
     {
       "id": "ISI-1",
@@ -19,6 +19,10 @@
     },
     {
       "id": "ISI-5",
+      "version": "0.1.0"
+    },
+    {
+      "id": "ISI-6",
       "version": "0.1.0"
     }
   ]
