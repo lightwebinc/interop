@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { dependencyFiles, resolveFrozenSynthesisDependencyRoot } from '../scripts/frozen-synthesis.mjs'
 import { verifyNativeNoSendOracle4Archive, verifyNoSendOracle4Dependencies, requireNoSendOracle4Receipt, noSendOracle4FrozenSource, noSendOracle4Journal } from '../scripts/verify-native-nosend-oracle4-archive.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -14,8 +16,10 @@ let replay = { verified: true, claim: 'ENGINEERING_OBSERVATION_ONLY', nativeLinu
 
 test('replays all three retained reports with their original checker despite incompatible current selector files', { skip: !fs.existsSync(path.join(root, 'synthesis/node_modules/.package-lock.json')) }, () => temporary(directory => {
   const synthesis = path.join(directory, 'synthesis'); fs.mkdirSync(synthesis)
-  for (const name of ['package.json', 'package-lock.json']) fs.copyFileSync(path.join(root, 'synthesis', name), path.join(synthesis, name))
-  fs.symlinkSync(fs.realpathSync(path.join(root, 'synthesis/node_modules')), path.join(synthesis, 'node_modules'), 'dir')
+  for (const name of dependencyFiles)
+    fs.writeFileSync(path.join(synthesis, name), execFileSync('git', ['show', `${noSendOracle4FrozenSource}:synthesis/${name}`], { cwd: root }))
+  const dependencyRoot = resolveFrozenSynthesisDependencyRoot(root, synthesis)
+  fs.symlinkSync(fs.realpathSync(path.join(dependencyRoot, 'synthesis/node_modules')), path.join(synthesis, 'node_modules'), 'dir')
   const current = path.join(synthesis, 'src/wallet-lab/native'); fs.mkdirSync(current, { recursive: true })
   for (const name of ['conformance-clauses.ts', 'verify-conformance-clauses.ts']) fs.writeFileSync(path.join(current, name), 'throw new Error("Current selectors must not execute during historical replay")')
   replay = verifyNativeNoSendOracle4Archive({ root: directory, repository: root, directory: path.join(root, noSendOracle4Journal) })

@@ -76,7 +76,12 @@ test('recovery selector binds every final source and rejects artifact, profile a
 test('coverage2 preserves every executed coverage1 JSON and all535 predicate identities',()=>{
  const revision='c648022b2d9209b7350527bd5553d73e3e82a52c',oldPath='infra/native/conformance/plan-pr368-coverage-1.json',old=read(oldPath)
  const files=new Set([oldPath,'infra/native/conformance/rust-graph-pr368-coverage-1.json',...Object.keys(old.conformanceInputs).filter(name=>name.endsWith('.json'))])
- for(const file of files)assert.deepEqual(fs.readFileSync(path.join(root,file)),execFileSync('git',['show',`${revision}:${file}`],{cwd:root,maxBuffer:32*1024*1024}))
+  for (const file of files) {
+    const frozen = execFileSync('git', ['show', `c648022b2d9209b7350527bd5553d73e3e82a52c:${file}`], {cwd:root,maxBuffer:32*1024*1024})
+    if (file === 'synthesis/package-lock.json')
+      assert.equal(createHash('sha256').update(frozen).digest('hex'), old.conformanceInputs[file], file)
+    else assert.deepEqual(fs.readFileSync(path.join(root,file)), frozen, file)
+  }
  assert.deepEqual(plan.coverageModules,old.coverageModules);assert.deepEqual(plan.wallet,old.wallet);assert.deepEqual(plan.walletCandidate,old.walletCandidate);assert.equal(plan.compatibilityPatchSha256,old.compatibilityPatchSha256)
  assert.deepEqual(read('itcves/ITCVE-1/4.4.0/profile.json').nativeConformance.assertions,read('itcves/ITCVE-1/4.3.0/profile.json').nativeConformance.assertions)
  for(const name of ['synthesis/src/wallet-lab/native/failure.ts','synthesis/test/native-permission-startup.test.ts','synthesis/test/fixtures/native5-identity-prompt.json'])assert.match(plan.conformanceInputs[name],/^[a-f0-9]{64}$/)

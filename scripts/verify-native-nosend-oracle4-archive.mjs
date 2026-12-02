@@ -6,9 +6,11 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { requireVerifierReceipt } from './frozen-component-replay.mjs'
+import { historicalSynthesisSource, linkFrozenSynthesisDependencies } from './frozen-synthesis.mjs'
+export { verifyFrozenSynthesisDependencies as verifyNoSendOracle4Dependencies } from './frozen-synthesis.mjs'
 
 const repositoryRoot = path.resolve(import.meta.dirname, '..')
-export const noSendOracle4FrozenSource = 'c338a93c97ffebeeef318e679ff82b7dbf309dd5'
+export const noSendOracle4FrozenSource = historicalSynthesisSource
 export const noSendOracle4Journal = 'journals/native-nosend-change/2026-11-09/oracle4-preflight'
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const names = ['typescript-reference.json.gz', 'go-reference.json.gz', 'native-macos-engineering.json.gz']
@@ -32,25 +34,6 @@ export function requireNoSendOracle4Receipt(stdout) {
   }
   return receipt
 }
-/** Verify npm's installed lock and on-disk package versions before reuse.
- * Platform-inapplicable optional packages may be absent; required packages may not. */
-export function verifyNoSendOracle4Dependencies(root, frozenSynthesis) {
-  for (const name of ['package.json', 'package-lock.json']) assert.equal(hash(fs.readFileSync(path.join(root, 'synthesis', name))), hash(fs.readFileSync(path.join(frozenSynthesis, name))), `Install exact frozen synthesis dependencies: ${name}`)
-  const modules = fs.realpathSync(path.join(root, 'synthesis/node_modules')); assert.ok(fs.statSync(modules).isDirectory())
-  const expected = JSON.parse(fs.readFileSync(path.join(frozenSynthesis, 'package-lock.json')))
-  const bytes = fs.readFileSync(path.join(modules, '.package-lock.json')), installed = JSON.parse(bytes)
-  assert.equal(expected.lockfileVersion, 3); assert.equal(installed.lockfileVersion, 3)
-  assert.ok(installed.packages && Object.keys(installed.packages).length > 0)
-  for (const [name, actual] of Object.entries(installed.packages)) {
-    assert.ok(name.startsWith('node_modules/') && !name.split('/').some(part => !part || part === '.' || part === '..'))
-    const locked = expected.packages[name]; assert.ok(locked && !locked.link, `Unpinned installed dependency: ${name}`)
-    for (const field of ['version', 'resolved', 'integrity', 'dependencies', 'optionalDependencies', 'peerDependencies', 'peerDependenciesMeta']) assert.deepEqual(actual[field], locked[field], `Installed dependency metadata differs: ${name} ${field}`)
-    const directory = path.join(modules, name.slice('node_modules/'.length)); assert.ok(fs.lstatSync(directory).isDirectory() && !fs.lstatSync(directory).isSymbolicLink())
-    assert.equal(JSON.parse(fs.readFileSync(path.join(directory, 'package.json'))).version, locked.version, `Installed dependency version differs: ${name}`)
-  }
-  for (const [name, locked] of Object.entries(expected.packages)) if (name && !locked.optional) assert.ok(installed.packages[name], `Required installed dependency is missing: ${name}`)
-  return { modules, installedLockSha256: hash(bytes), installedPackages: Object.keys(installed.packages).length }
-}
 /** Historical evidence and its checker stay immutable. New selectors execute
  * separately; they cannot invalidate or reinterpret the recorded oracle4 run. */
 export function verifyNativeNoSendOracle4Archive({ root = repositoryRoot, repository = process.env.TPNIL_REPLAY_GIT_ROOT ?? root, directory = path.join(root, noSendOracle4Journal) } = {}) {
@@ -70,8 +53,7 @@ export function verifyNativeNoSendOracle4Archive({ root = repositoryRoot, reposi
     const inventory = files(frozenJournal); assert.deepEqual(files(directory), inventory, 'Historical journal inventory changed')
     for (const name of inventory) assert.equal(hash(fs.readFileSync(path.join(directory, name))), hash(fs.readFileSync(path.join(frozenJournal, name))), `Historical journal changed: ${name}`)
     assert.equal(process.versions.node, fs.readFileSync(path.join(temporary, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'Use the recorded Node runtime for oracle4 replay')
-    const dependencies = verifyNoSendOracle4Dependencies(root, path.join(temporary, 'synthesis'))
-    fs.symlinkSync(dependencies.modules, path.join(temporary, 'synthesis/node_modules'), 'dir')
+    const dependencies = linkFrozenSynthesisDependencies(root, path.join(temporary, 'synthesis'))
     const child = spawnSync(process.execPath, [path.join(frozenJournal, 'replay.mjs')], { cwd: temporary, encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 })
     assert.equal(child.status, 0, `${child.error ?? ''}\n${child.stderr}\n${child.stdout}`)
     const receipt = requireNoSendOracle4Receipt(child.stdout)

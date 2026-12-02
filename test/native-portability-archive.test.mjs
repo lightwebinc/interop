@@ -66,7 +66,8 @@ function materializationFixture(operation) {
   try {
     const dependencyRoot = path.join(temporary, 'current')
     fs.mkdirSync(path.join(dependencyRoot, 'synthesis/node_modules'), { recursive: true })
-    for (const name of ['package.json', 'package-lock.json']) fs.copyFileSync(path.join(root, 'synthesis', name), path.join(dependencyRoot, 'synthesis', name))
+    for (const name of ['package.json', 'package-lock.json'])
+      fs.writeFileSync(path.join(dependencyRoot, 'synthesis', name), execFileSync('git', ['show', `${portabilityArchiveSource}:synthesis/${name}`], { cwd: root }))
     const locked = JSON.parse(fs.readFileSync(path.join(dependencyRoot, 'synthesis/package-lock.json')))
     const packages = Object.fromEntries(Object.entries(locked.packages).filter(([name]) => name))
     fs.writeFileSync(path.join(dependencyRoot, 'synthesis/node_modules/.package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages }))

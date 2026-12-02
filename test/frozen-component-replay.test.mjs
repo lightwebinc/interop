@@ -15,6 +15,7 @@ test('component3 frozen replay survives current source drift but rejects depende
   write('.github/workflows/native.yml','name: frozen-native-policy\n');write('.nvmrc',process.versions.node+'\n');write('scripts/oracle.mjs','export const marker="frozen"\n');write('package.json','{}')
   write('scripts/guarded.mjs','if(process.argv[1]===import.meta.filename)console.log(JSON.stringify({verified:true,marker:"executed"}))\n')
   for(const dir of ['synthesis','integrations/services','components/transport']){write(`${dir}/package-lock.json`,'{"lockfileVersion":3}');fs.mkdirSync(path.join(root,dir,'node_modules'))}
+  write('synthesis/package.json','{}')
   write('components/rust/Cargo.lock','# pinned\n');fs.mkdirSync(path.join(root,'out'));fs.mkdirSync(path.join(root,'components/rust/target'))
   git('init','-q');git('add','.');git('-c','user.name=TPNIL fixture','-c','user.email=fixture@example.invalid','commit','-qm','Frozen fixture')
   const revision=git('rev-parse','HEAD').trim();write('scripts/oracle.mjs','throw new Error("current drift")\n');write('test/pinned.mjs','throw new Error("current test drift")\n');write('docs/pinned.md','# Current documentation drift\n')

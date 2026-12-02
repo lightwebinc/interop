@@ -37,11 +37,12 @@ jobs:
         with:
           node-version-file: '.nvmrc'
       - run: printf 'ImageOS=%s\nImageVersion=%s\n' "$ImageOS" "$ImageVersion"
+      - run: npm ci --prefix synthesis --ignore-scripts
+      - run: npm audit --prefix synthesis --audit-level=moderate
+      - run: node scripts/frozen-synthesis.mjs
       - run: npm test
       - run: npm run check
       - run: npm run qualify:standards
-      - run: npm ci --prefix synthesis --ignore-scripts
-      - run: npm audit --prefix synthesis --audit-level=moderate
       - run: npm run typecheck --prefix synthesis
       # Bound parallel cryptographic replay to two workers on shared runners.
       # Keep each test's 30-second limit and all assertion semantics unchanged.
@@ -112,6 +113,7 @@ jobs:
       - name: Prepare exact component closures
         run: |
           npm ci --ignore-scripts --prefix synthesis
+          node scripts/frozen-synthesis.mjs
           npm ci --ignore-scripts --prefix components/transport
           npm ci --ignore-scripts --prefix integrations/services
           npm rebuild better-sqlite3 --prefix integrations/services

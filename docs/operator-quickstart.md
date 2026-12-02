@@ -49,6 +49,24 @@ The [intake contract](intake.md) defines required evidence and exit codes. Its o
 
 `node scripts/verify-published-journals.mjs` verifies retained self-test, intake, portable qualification, and native qualification objects. Native archive verification recomputes its findings without the runner or network; `verify-artifact` separately verifies obtained release bytes against the recorded digest.
 
+Prepare archived synthesis dependencies before running the historical semantic
+verifiers or their integration tests. This uses the Git-recorded package
+manifest and lockfile and prepares an isolated, digest-keyed cache under `out/`.
+
+```sh
+npm ci --prefix synthesis --ignore-scripts
+npm audit --prefix synthesis --audit-level=moderate
+node scripts/frozen-synthesis.mjs
+```
+
+The default archived revision supplies the synthesis dependencies shared by the
+published replays. To prepare another closure, pass its full recorded Git
+commit to `scripts/frozen-synthesis.mjs`. Preparation acquires packages with
+lifecycle scripts disabled. Replay checks the archived manifest, lock and
+installed package metadata before using the cache, and can run offline.
+Run source-11 native reevaluation from its recorded evaluator revision
+`ec3a554d433845e9aa8209d9eb20dde48cba6a2a`.
+
 ## Wallet execution
 
 These commands acquire a publisher binary, install dependencies and execute the declared controlled-service profile. Prepare the required browser/runtime environment under the [infrastructure guide](../infra/README.md) before running the wallet.

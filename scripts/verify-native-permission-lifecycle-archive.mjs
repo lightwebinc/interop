@@ -1,3 +1,4 @@
+import { linkFrozenSynthesisDependencies } from './frozen-synthesis.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -80,8 +81,7 @@ export function verifyPermissionLifecycleArchive(directory, { root = repository,
         const target = path.join(source, name); fs.mkdirSync(path.dirname(target), { recursive: true })
         fs.copyFileSync(path.join(directory, 'replay-source', name), target)
       }
-      assert.equal(hash(fs.readFileSync(path.join(root, 'synthesis/package-lock.json'))), hash(fs.readFileSync(path.join(source, 'synthesis/package-lock.json'))), 'Install frozen synthesis dependencies before replay')
-      fs.symlinkSync(path.join(root, 'synthesis/node_modules'), path.join(source, 'synthesis/node_modules'), 'dir')
+      linkFrozenSynthesisDependencies(root, path.join(source, 'synthesis'))
       const script = `import fs from 'node:fs'; import assert from 'node:assert/strict'; import {verifyNativePermissionLifecycle} from './synthesis/src/wallet-lab/native/verify-conformance-permission-lifecycle.ts'; import {verifyNativePermissionConformance} from './synthesis/src/wallet-lab/native/verify-conformance-permissions.ts'; const base=process.argv[2]; const read=name=>fs.readFileSync(base+'/go-reference/evidence/'+name); const report=JSON.parse(read('conformance/permission-lifecycle.json')); const old=JSON.parse(read('conformance/permissions.json')); assert.equal(verifyNativePermissionConformance(old,read,report.identity).result,'PASS'); const result=await verifyNativePermissionLifecycle(report,read,report.identity); assert.equal(result.result,'PASS'); console.log(JSON.stringify({original:8,lifecycle:result.assertions.length,result:result.result}));`
       const runner = path.join(source, 'replay.mjs'); fs.writeFileSync(runner, script)
       const replay = spawnSync(process.execPath, ['--import', path.join(root, 'synthesis/node_modules/tsx/dist/loader.mjs'), runner, path.resolve(directory)], { cwd: source, encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024 })

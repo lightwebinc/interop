@@ -8,10 +8,20 @@ import {retainedSource10PlanPath,retainedSource10PlanSha256,validateReevaluation
 const root=path.resolve(import.meta.dirname,'..'),read=name=>fs.readFileSync(path.join(root,name)),parse=name=>JSON.parse(read(name))
 const acceptedSource='9a9e99f1fb5a10fc8b6726aaa6a0d7dc239ec47e'
 const previousSource='6b174e0b903225923999a44fb1de7d67cc4e2959'
+const executedSource = 'ec3a554d433845e9aa8209d9eb20dde48cba6a2a'
+const currentLineage = [currentReevaluationPlanPath, retainedSource10PlanPath, retainedSource9PlanPath,
+  retainedSource8PlanPath, retainedSource7PlanPath, retainedSource6PlanPath, retainedSource5PlanPath,
+  retainedSource4PlanPath, retainedSource3PlanPath, previousReevaluationPlanPath, originalReevaluationPlanPath]
+
 function temporary(fn){const directory=fs.mkdtempSync(path.join(os.tmpdir(),'tpnil-reevaluation-revision-'));try{return fn(directory)}finally{fs.rmSync(directory,{recursive:true,force:true})}}
 function write(root,name,bytes){const file=path.join(root,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes)}
+function stageExecutedEvaluator(directory, plan) {
+  for (const name of [...currentLineage, ...evaluatorSourceNames, plan.rust.manifest])
+    write(directory, name, execFileSync('git', ['show', `${executedSource}:${name}`], { cwd: root }))
+}
 
-test('prospective reevaluation binds current source without rewriting accepted plan or retained acceptance',()=>{
+
+test('source-11 reevaluation binds its executed source and preserves the accepted lineage',()=>temporary(directory=>{
  const original=parse(originalReevaluationPlanPath),previous=parse(previousReevaluationPlanPath),current=parse(currentReevaluationPlanPath)
  assert.deepEqual(read(originalReevaluationPlanPath),execFileSync('git',['show',`${acceptedSource}:${originalReevaluationPlanPath}`],{cwd:root}))
  assert.equal(sha256(read(originalReevaluationPlanPath)),originalReevaluationPlanSha256)
@@ -23,10 +33,12 @@ test('prospective reevaluation binds current source without rewriting accepted p
  assert.deepEqual(read(retainedSource4PlanPath),execFileSync('git',['show',`69b1b52f0c3d46cbfac91c78b38eb2e4dffbac99:${retainedSource4PlanPath}`],{cwd:root}))
  assert.deepEqual(read(retainedSource3PlanPath),execFileSync('git',['show',`585211c193d0288effeb466bda38fe6ef23ac94d:${retainedSource3PlanPath}`],{cwd:root}))
  for(const key of ['original','rust','expected']){assert.deepEqual(current[key],previous[key]);assert.deepEqual(current[key],original[key])}
- validateReevaluationPlan(current,root)
+ stageExecutedEvaluator(directory, current)
+ validateReevaluationPlan(current,directory)
  assert.throws(()=>validateReevaluationPlan(previous,root),/Evaluator input differs/)
  assert.throws(()=>validateReevaluationPlan(original,root),/Evaluator input differs/)
-})
+ assert.throws(()=>validateReevaluationPlan(current,root),/Evaluator input differs/)
+}))
 
 test('accepted predecessor remains valid under its recorded frozen evaluator sources',()=>temporary(directory=>{
  const previous=parse(originalReevaluationPlanPath)
@@ -40,16 +52,18 @@ test('source-2 predecessor remains valid with its exact frozen evaluator source 
  validateReevaluationPlan(previous,directory)
 }))
 
-test('source revision rejects predecessor substitution, revision downgrade and changed native or Rust criteria',()=>{
+test('source revision rejects predecessor substitution, revision downgrade and changed native or Rust criteria',()=>temporary(directory=>{
  const current=parse(currentReevaluationPlanPath)
+ stageExecutedEvaluator(directory, current)
+ validateReevaluationPlan(current, directory)
  for(const mutate of [p=>delete p.sourceBindingRevision,p=>p.sourceBindingRevision=1,p=>p.sourceBindingRevision=2,p=>p.sourceBindingRevision='3',p=>p.id=previousReevaluationPlanId,p=>delete p.predecessor,p=>p.predecessor.sha256='00'.repeat(32),p=>p.predecessor.path=currentReevaluationPlanPath,p=>p.predecessor={path:originalReevaluationPlanPath,sha256:originalReevaluationPlanSha256},p=>p.original.sha256='11'.repeat(32),p=>p.original.workflowRun++,p=>p.expected.nativeAssertions--,p=>p.rust.inputNames.reverse()]){
-  const changed=structuredClone(current);mutate(changed);assert.throws(()=>validateReevaluationPlan(changed,root))
+  const changed=structuredClone(current);mutate(changed);assert.throws(()=>validateReevaluationPlan(changed,directory))
  }
-})
+}))
 
-test('prospective run lock binds all eleven plan revisions to its real committed evaluator source',()=>temporary(directory=>{
+test('source-11 run lock binds all eleven plan revisions to its real committed evaluator source',()=>temporary(directory=>{
  const plan=parse(currentReevaluationPlanPath)
- for(const file of [currentReevaluationPlanPath,retainedSource10PlanPath,retainedSource9PlanPath,retainedSource8PlanPath,retainedSource7PlanPath,retainedSource6PlanPath,retainedSource5PlanPath,retainedSource4PlanPath,retainedSource3PlanPath,previousReevaluationPlanPath,originalReevaluationPlanPath,...evaluatorSourceNames,plan.rust.manifest])write(directory,file,read(file))
+ stageExecutedEvaluator(directory, plan)
  const git=(...args)=>execFileSync('git',args,{cwd:directory,encoding:'utf8'});git('init','-q');git('add','.');git('-c','user.name=TPNIL fixture','-c','user.email=fixture@example.invalid','commit','-qm','Prospective reevaluation source fixture')
  const lock={schema:'tpnil-native-integrated-reevaluation-run-lock@1',planPath:currentReevaluationPlanPath,plan,planSha256:sha256(read(currentReevaluationPlanPath)),evaluatorSource:git('rev-parse','HEAD').trim(),sourceDirty:false}
  validateReevaluationLock(lock,directory)

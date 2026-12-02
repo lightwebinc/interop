@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { verifyNoSendOracle4Dependencies } from './verify-native-nosend-oracle4-archive.mjs';
+import { linkFrozenSynthesisDependencies } from './frozen-synthesis.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 // The final producer bytes were first retained at this commit. They are
@@ -37,7 +37,7 @@ export function verifyNativePortabilitySourceBindings(files, readFrozen) {
 /** The historical verifier imports values from the producer. Replay their
  * complete Git source together; using the current producer would change the
  * transitive oracle. Only synthesis dependencies are needed by this archive. */
-export function preparePortabilityReplay(directory, { repository = root, dependencyRoot = root } = {}) {
+export function preparePortabilityReplay(directory, { repository = root, dependencyRoot } = {}) {
   assert.ok(!fs.existsSync(directory), 'Frozen replay requires a new owned directory');
   const tree = execFileSync('git', ['ls-tree', '-r', '-l', '-z', portabilityArchiveSource], { cwd: repository, maxBuffer: 8 * 1024 * 1024, timeout: 30000 }).toString().split('\0').filter(Boolean);
   assert.ok(tree.length > 0 && tree.length <= 10000);
@@ -69,8 +69,7 @@ export function preparePortabilityReplay(directory, { repository = root, depende
     assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), expected.blob, `Historical Git blob differs: ${name}`);
   }
   assert.equal(process.versions.node, fs.readFileSync(path.join(directory, '.nvmrc'), 'utf8').trim().replace(/^v/, ''), 'Use the historical Node runtime');
-  const dependencies = verifyNoSendOracle4Dependencies(dependencyRoot, path.join(directory, 'synthesis'));
-  fs.symlinkSync(dependencies.modules, path.join(directory, 'synthesis/node_modules'), 'dir');
+  const dependencies = linkFrozenSynthesisDependencies(root, path.join(directory, 'synthesis'), dependencyRoot);
   return { directory, source: portabilityArchiveSource, files: members.size, bytes: contentBytes, dependencyClosure: 'synthesis/package-lock.json', dependencies };
 }
 

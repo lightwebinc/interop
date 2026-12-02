@@ -1,3 +1,4 @@
+import { linkFrozenSynthesisDependencies } from './frozen-synthesis.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -100,8 +101,7 @@ export function verifyDescendantArchive(directory, { root = repository, semantic
         const bytes = fs.readFileSync(path.join(source, safe(name)))
         assert.equal(bytes.length, expected.bytes); assert.equal(hash(bytes), expected.sha256, `Retained input differs from frozen Git: ${name}`)
       }
-      assert.equal(hash(fs.readFileSync(path.join(root, 'synthesis/package-lock.json'))), hash(fs.readFileSync(path.join(source, 'synthesis/package-lock.json'))), 'Install the frozen synthesis dependencies before replay')
-      fs.symlinkSync(path.join(root, 'synthesis/node_modules'), path.join(source, 'synthesis/node_modules'), 'dir')
+      linkFrozenSynthesisDependencies(root, path.join(source, 'synthesis'))
       const replay = spawnSync(process.execPath, [path.join(source, 'scripts/verify-descendant-storage-matrix.mjs'), output, ...(exactHistory ? ['--exact-history'] : [])], { cwd: source, encoding: 'utf8', timeout: 120000, maxBuffer: 8 * 1024 * 1024 })
       assert.equal(replay.status, 0, `${replay.stderr}\n${replay.stdout}`)
     }

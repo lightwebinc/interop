@@ -12,11 +12,13 @@ const root = path.resolve(import.meta.dirname, '../..')
 const retained = 'journals/integrated-native-attempts/2026-11-12/43195585984/original/repetition-1/evidence/service-components.json'
 const bytes = fs.readFileSync(path.join(root, retained))
 const components = JSON.parse(bytes.toString())
-// LAB_SELF_TEST_ONLY: exercise complete evidence-bundle admission with an actual
-// retained all-Go identity. Synthetic vectors/metadata are not a native replay.
+// LAB_SELF_TEST_ONLY: project the retained Go identity into a synthetic bundle
+// for current admission. The historical bytes and their digest are checked independently.
+const synthesisLock = 'synthesis/package-lock.json'
+components.go.compatibilityPatch.inputs[synthesisLock] = createHash('sha256').update(fs.readFileSync(path.join(root, synthesisLock))).digest('hex')
 function fixture(directory: string, change: (record: any) => void = () => {}) {
   const evidence = new EvidenceBundle(directory)
-  evidence.addBytes('service-components.json', bytes)
+  evidence.addJson('service-components.json', components)
   const record: any = {
     schema: 'tpnil-isi4-wallet-run@1.0.0', claim: 'ENGINEERING_OBSERVATION_ONLY',
     profile: 'candidate-wallet-native-engineering', itcve: 'ITCVE-1@4.4.0', program: 'ISI-4@5.4.0',
@@ -28,7 +30,7 @@ function fixture(directory: string, change: (record: any) => void = () => {}) {
   change(record)
   return evidence.write(record)
 }
-it('accepts exact4.4/5.4 evidence framing with the retained all-Go source identity', () => {
+it('accepts exact4.4/5.4 evidence framing with a current synthetic all-Go source identity', () => {
   expect(createHash('sha256').update(bytes).digest('hex')).toBe('db5c0ab28f3b6ac3ca1af4790c14f6376fb2c62d6ce5981da87c19ee431f4088')
   expect(components.components).toEqual({ overlay: 'go', chaintracks: 'go', storage: 'go' })
   expect(() => validateComponentIdentity(components, 'ITCVE-1@4.4.0')).not.toThrow()

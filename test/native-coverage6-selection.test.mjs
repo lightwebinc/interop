@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { selectNativeWalletProfile, nativeCandidateCoverage6Flag, nativeCandidateCoverage6Variant, nativeCandidateCoverage6PlanPath } from '../scripts/native-wallet-profiles.mjs'
 import { checkNativeWalletSelector } from '../scripts/check-native-wallet-selector.mjs'
@@ -11,6 +12,12 @@ import { nativeRustBinding } from '../scripts/native-rust-compatibility.mjs'
 const root = path.resolve(import.meta.dirname, '..')
 const read = name => fs.readFileSync(path.join(root, name))
 const plan = JSON.parse(read(nativeCandidateCoverage6PlanPath))
+const recordedSource = 'ec3a554d433845e9aa8209d9eb20dde48cba6a2a'
+const frozenFiles = new Map()
+function readFrozen(name) {
+  if (!frozenFiles.has(name)) frozenFiles.set(name, execFileSync('git', ['show', `${recordedSource}:${name}`], { cwd: root, maxBuffer: 32 * 1024 * 1024 }))
+  return frozenFiles.get(name)
+}
 const worker = read('synthesis/src/wallet-lab/native/worker.ts').toString()
 const startup = worker.slice(worker.indexOf("const root = '/work'"), worker.indexOf('fs.mkdirSync(output,')) + '\n;({planFile,walletRoot,walletVersion,completion,plan})'
 const environment = () => ({TPNIL_NATIVE_WALLET_VERSION:'5.1.1-pr368.e360e67',TPNIL_NATIVE_OBSERVER_REVISION:'3',TPNIL_NATIVE_COVERAGE_REVISION:'6',TPNIL_NATIVE_CLOSURE:'1',TPNIL_NATIVE_COVERAGE:'1',TPNIL_NATIVE_CONFORMANCE:'1',TPNIL_NATIVE_INTEGRATED:'1',TPNIL_NATIVE_IDENTITY_TRUST:'1'})
@@ -41,18 +48,19 @@ test('worker selects only4.8 with explicit coverage6 and complete identity/obser
   }
   for(const mutate of [p=>({...p,coverageRevision:3}),p=>({...p,itcve:'ITCVE-1@4.4.0'}),p=>({...p,program:'ISI-4@5.4.0'}),p=>({...p,expectedObservations:535}),p=>({...p,expectedObservations:697}),p=>({...p,expectedObservations:699}),p=>({...p,admissionState:'PENDING_SOURCE_FREEZE'}),p=>({...p,permissionFixture:undefined})]) assert.throws(()=>startupFixture({mutate}))
 })
-test('coverage6 freezes all current inputs and admits its complete source fixture', async () => {
-  for (const [name, digest] of Object.entries(plan.conformanceInputs)) assert.equal((await import('node:crypto')).createHash('sha256').update(read(name)).digest('hex'), digest, name)
-  const selected = await checkNativeWalletSelector('integrated-native-conformance-pr368-coverage-6', { source: 'a'.repeat(40), read, readCommitted: (_source, name) => read(name) })
+test('coverage6 preserves the recorded input bindings and admits its complete frozen source', async () => {
+  for (const [name, digest] of Object.entries(plan.conformanceInputs)) assert.equal(createHash('sha256').update(readFrozen(name)).digest('hex'), digest, name)
+  const selected = await checkNativeWalletSelector('integrated-native-conformance-pr368-coverage-6', { source: recordedSource, read: readFrozen, readCommitted: (_source, name) => readFrozen(name) })
   assert.equal(selected.plan, 'infra/native/conformance/plan-pr368-coverage-6-source-9.json')
   assert.equal(selected.wallet.version, '5.1.1-pr368.e360e67')
   assert.equal(selected.rust.corpus, 'tpnil-rust-corpus@3')
   assert.equal(selected.rust.manifest, 'infra/native/conformance/rust-graph-pr368-coverage-6-source-9.json')
 })
 test('coverage6 cannot substitute an input or a release artifact in its source fixture', async () => {
-  const variant = 'integrated-native-conformance-pr368-coverage-6', options = { source: 'a'.repeat(40), read, readCommitted: (_source, name) => read(name) }
-  await assert.rejects(checkNativeWalletSelector(variant, { ...options, read: name => name === 'synthesis/src/wallet-lab/services.ts' ? Buffer.from('changed') : read(name) }), /Current conformance input differs/)
-  await assert.rejects(checkNativeWalletSelector(variant, { ...options, readCommitted: (_source, name) => name === 'infra/native/conformance/plan-pr368-coverage-6-source-9.json' ? Buffer.from('changed') : read(name) }), /Plan is not committed/)
+  const variant = 'integrated-native-conformance-pr368-coverage-6', options = { source: recordedSource, read: readFrozen, readCommitted: (_source, name) => readFrozen(name) }
+  await assert.rejects(checkNativeWalletSelector(variant, { ...options, read: name => name === 'synthesis/package-lock.json' ? Buffer.concat([readFrozen(name), Buffer.from('\n')]) : readFrozen(name) }), /Current conformance input differs: synthesis\/package-lock.json/)
+  await assert.rejects(checkNativeWalletSelector(variant, { ...options, read: name => name === 'synthesis/src/wallet-lab/services.ts' ? Buffer.from('changed') : readFrozen(name) }), /Current conformance input differs/)
+  await assert.rejects(checkNativeWalletSelector(variant, { ...options, readCommitted: (_source, name) => name === 'infra/native/conformance/plan-pr368-coverage-6-source-9.json' ? Buffer.from('changed') : readFrozen(name) }), /Plan is not committed/)
 })
 
 test('source successor preserves original frozen4.8 criteria and exact source1 JSON bytes', () => {

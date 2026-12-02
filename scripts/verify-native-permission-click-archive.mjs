@@ -1,3 +1,4 @@
+import { linkFrozenSynthesisDependencies } from './frozen-synthesis.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -32,7 +33,7 @@ export function verifyPermissionClickArchive(directory,{root=repository,semantic
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'tpnil-permission-click-replay-'))
   try{
    for(const name of permissionClickReplayInputs){const target=path.join(temp,safe(name));fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(directory,'replay-source',name),target)}
-   assert.equal(hash(fs.readFileSync(path.join(root,'synthesis/package-lock.json'))),hash(fs.readFileSync(path.join(temp,'synthesis/package-lock.json'))),'Install the frozen synthesis dependencies before replay');fs.symlinkSync(path.join(root,'synthesis/node_modules'),path.join(temp,'synthesis/node_modules'),'dir')
+   linkFrozenSynthesisDependencies(root, path.join(temp, 'synthesis'))
    const script=`import fs from 'node:fs';import assert from 'node:assert/strict';import {verifyNativePermissionConformance} from './synthesis/src/wallet-lab/native/verify-conformance-permissions.ts';import {verifyNativePermissionLifecycle} from './synthesis/src/wallet-lab/native/verify-conformance-permission-lifecycle.ts';import {verifyPermissionClick} from './synthesis/src/wallet-lab/native/permission-click.ts';const base=process.argv[2];for(const rep of[1,2]){const read=n=>fs.readFileSync(base+'/repetition-'+rep+'/evidence/'+n);const life=JSON.parse(read('conformance/permission-lifecycle.json'));const old=JSON.parse(read('conformance/permissions.json'));assert.equal(verifyNativePermissionConformance(old,read,life.identity).result,'PASS');assert.equal((await verifyNativePermissionLifecycle(life,read,life.identity)).result,'PASS')}const close=JSON.parse(fs.readFileSync(base+'/popup-close-attempt-2/result.json'));for(const row of close.runs)verifyPermissionClick(row.click,row.observed,{requestNonce:row.outcome.requestNonce,startedAt:row.startedAt,endedAt:row.endedAt,outcome:row.outcome});console.log('PASS48nativeMacOSengineeringPredicates20popupClosureSelfTests');`
    const runner=path.join(temp,'replay.mjs');fs.writeFileSync(runner,script)
    const replay=spawnSync(process.execPath,['--import',path.join(root,'synthesis/node_modules/tsx/dist/loader.mjs'),runner,path.resolve(directory)],{cwd:temp,encoding:'utf8',timeout:60000,maxBuffer:4*1024*1024});assert.equal(replay.status,0,`${replay.stderr}\n${replay.stdout}`)

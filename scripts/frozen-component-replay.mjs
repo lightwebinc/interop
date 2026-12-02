@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { linkFrozenSynthesisDependencies } from './frozen-synthesis.mjs'
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
 const paths=['package.json','.nvmrc','.github','scripts','synthesis','infra','fixtures','components','integrations','itcves','programs','config','src','bin','adapters','schemas','suts','test','docs']
 /** Replay an integration pack against its recorded Git source. The caller owns and
@@ -69,7 +70,12 @@ export function prepareFrozenComponentReplay(root,source,directory,{repository=p
   const reused=[]
   for(const dependency of ['synthesis','integrations/services','components/transport']) {
     const lock=`${dependency}/package-lock.json`
-    assert.equal(hash(fs.readFileSync(path.join(root,lock))),hash(fs.readFileSync(path.join(directory,lock))),`Install the frozen dependencies before replay: ${lock}`)
+    const matches = hash(fs.readFileSync(path.join(root,lock))) === hash(fs.readFileSync(path.join(directory,lock)))
+    if (dependency === 'synthesis' && !matches) {
+      linkFrozenSynthesisDependencies(root, path.join(directory, dependency));reused.push(`${dependency}/node_modules`)
+      continue
+    }
+    assert.ok(matches,`Install the frozen dependencies before replay: ${lock}`)
     const modules=path.join(root,dependency,'node_modules');assert.ok(fs.statSync(modules).isDirectory())
     fs.symlinkSync(modules,path.join(directory,dependency,'node_modules'),'dir');reused.push(`${dependency}/node_modules`)
   }

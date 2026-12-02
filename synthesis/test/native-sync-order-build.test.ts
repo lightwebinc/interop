@@ -9,7 +9,11 @@ import {validateSyncOrderArtifact} from '../src/wallet-lab/go-sync-order-build.j
 import {GoServices,selectComponents,validateComponentIdentity,validateSyncOrderGoBuild} from '../src/wallet-lab/go-services.js'
 const root=path.resolve(import.meta.dirname,'../..'),sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex')
 const lockName='infra/adapters/storage-sync-order/patch.lock.json',lockBytes=fs.readFileSync(path.join(root,lockName)),lock=JSON.parse(lockBytes.toString()),sdk=lock.sdkPatch
-const originalParent=JSON.parse(gunzipSync(fs.readFileSync(path.join(import.meta.dirname,'fixtures/native-sync-order/parent-build.json.gz'))).toString())
+const retainedParent=JSON.parse(gunzipSync(fs.readFileSync(path.join(import.meta.dirname,'fixtures/native-sync-order/parent-build.json.gz'))).toString())
+// This unit test exercises current build admission with a synthetic binary.
+const originalParent = structuredClone(retainedParent)
+const synthesisLock = 'synthesis/package-lock.json'
+originalParent.inputs[synthesisLock] = sha(fs.readFileSync(path.join(root, synthesisLock)))
 const binary='ef'.repeat(32),newSource='/fixture/go11/sdk'
 function manifest():any {
  const parent=structuredClone(originalParent),hostMod=fs.readFileSync(path.join(root,'synthesis/go/go.mod'),'utf8')+`\nreplace ${lock.module} => ${parent.replacementModule}\n\nreplace ${sdk.module} => ${newSource}\n`,toolboxMod=fs.readFileSync(path.join(root,'infra/adapters/storage-caller-known-inputs/upstream-toolbox.go.mod'),'utf8')+`\nreplace ${sdk.module} => ${newSource}\n`

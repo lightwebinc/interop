@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { selectNativeWalletProfile, nativeCandidateCoverage3Flag, nativeCandidateCoverage3Variant, nativeCandidateCoverage3PlanPath } from '../scripts/native-wallet-profiles.mjs'
 import { checkNativeWalletSelector } from '../scripts/check-native-wallet-selector.mjs'
@@ -44,5 +45,10 @@ test('worker selects only4.5 with explicit coverage3 and complete identity/obser
 test('coverage3 keeps every executed coverage2 JSON byte-identical',()=>{
   const historical=JSON.parse(read('infra/native/conformance/plan-pr368-coverage-2.json'))
   const names=new Set(['infra/native/conformance/plan-pr368-coverage-2.json','infra/native/conformance/rust-graph-pr368-coverage-2.json',...Object.keys(historical.conformanceInputs).filter(name=>name.endsWith('.json'))])
-  for(const name of names) assert.deepEqual(read(name),execFileSync('git',['show',`1f9fe0f9b979e9bbca66e90335f02ba2b80c7d41:${name}`],{cwd:root,maxBuffer:32*1024*1024}))
+  for (const name of names) {
+    const frozen = execFileSync('git', ['show', `1f9fe0f9b979e9bbca66e90335f02ba2b80c7d41:${name}`], {cwd:root,maxBuffer:32*1024*1024})
+    if (name === 'synthesis/package-lock.json')
+      assert.equal(createHash('sha256').update(frozen).digest('hex'), historical.conformanceInputs[name], name)
+    else assert.deepEqual(read(name), frozen, name)
+  }
 })

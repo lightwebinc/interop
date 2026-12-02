@@ -33,6 +33,8 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
+          # The source-11 plan binds the executed evaluator and its dependency closure.
+          ref: ec3a554d433845e9aa8209d9eb20dde48cba6a2a
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
