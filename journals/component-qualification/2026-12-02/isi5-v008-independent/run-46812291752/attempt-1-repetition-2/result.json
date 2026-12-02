@@ -1,0 +1,20 @@
+{
+  "assertion": "ISI-5-V008 transaction-lane byte identity",
+  "captureSha256": "14f4fb984df440c214034437fd3c5bfb4961e064f1b398ce42ed8aa1afbc2f96",
+  "claim": "INFRASTRUCTURE_QUALIFICATION_ONLY",
+  "controls": {
+    "duplicateDelivery": "FAIL",
+    "missingObservation": "BLOCKED",
+    "oneByteChanged": "FAIL"
+  },
+  "fixtureBytes": 232,
+  "fixtureSha256": "4689b79c4c0ad46dd547a4564259a35f68ccf3149ed694cad7c37e15245d4a17",
+  "outcome": "PASS",
+  "planSha256": "e17e5638b7a70ceb8da118b4b603aa3c1467918de92bbfa87639a60489cce0ea",
+  "streams": [
+    {
+      "bytes": 232,
+      "sha256": "4689b79c4c0ad46dd547a4564259a35f68ccf3149ed694cad7c37e15245d4a17"
+    }
+  ]
+}

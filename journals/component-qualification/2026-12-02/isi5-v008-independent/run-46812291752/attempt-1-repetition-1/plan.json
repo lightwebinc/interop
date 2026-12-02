@@ -1,0 +1,20 @@
+{
+  "captureSeconds": 60,
+  "claim": "INFRASTRUCTURE_QUALIFICATION_ONLY",
+  "expectedDeliveries": 1,
+  "fixtureBytes": 232,
+  "fixtureSha256": "676f683639557c2d1a47e127e195c85130ba9ddf2a3d15cd321fb14f7df605cf",
+  "fixtureTxid": "a059c2bca477a79ab2a7324e96bcb1675f9f5f67931aefb9dd00ff802a82743f",
+  "frozenUtc": "2026-12-02T04:49:34.457692+00:00",
+  "interface": "brtpnil0",
+  "labRevision": "d3677d8f62836abf3210e686b1248982e05df073",
+  "multicastTestRevision": "4b150b526236b5ad2ad7e80e1c3efdb9ea67683b",
+  "oracleSha256": "c3d279cb58eb20f41a769ff7c5e237356dd0d81ff3b569d9471beea828e73873",
+  "port": 8725,
+  "profileSha256": "1317188459275ab185a9444c4210ed7eff06f9b378e45b779655de8c6445c2a7",
+  "receiverAddresses": [
+    "172.20.0.5",
+    "fd10:2::2"
+  ],
+  "schema": "tpnil-isi5-v008-lane-plan@1.0.0"
+}
