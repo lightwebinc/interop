@@ -63,6 +63,7 @@ payment outcomes require separate execution and evidence.
 - [Architecture](docs/architecture.md), [adapter contract](adapters/README.md), and [schemas](schemas/README.md) define laboratory interfaces.
 - [Source research](docs/research/landscape.md), [synthesis baseline](docs/research/synthesis-baseline.md), [decision register](docs/decisions.md), and [roadmap](ROADMAP.md) connect the foundation to its next qualification stages.
 - [Participation](CONTRIBUTING.md) explains submissions and technical contributions.
+- [Presentations](presentations/) collects slides and recordings from public lab updates.
 
 `programs/` holds versioned requirements and vector catalogs; `itcves/` defines environment profiles; `infra/` contains runnable laboratory plans and provisioning contracts; `schemas/` holds machine-readable contracts; `src/` and `bin/` implement the offline core; `adapters/` specifies the control plane; `suts/` records artifact candidates; `fixtures/` contains laboratory self-tests; `journals/` retains accepted evidence; and `docs/` contains technical policies and research.
 
