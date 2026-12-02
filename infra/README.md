@@ -237,6 +237,26 @@ Requirements: Linux/amd64, Docker with Compose, `tcpdump`, about 12 GB of free
 memory, passwordless `sudo` (V010 applies its loss with `tc`, and the joined
 path captures the transaction lane with `tcpdump`), Node.js 24 and Go 1.27.3.
 
+### Independent V008 transaction-lane observation
+
+The [V008 workflow](../.github/workflows/isi5-v008-qualification.yml) runs the
+forward transaction lane twice on fresh Linux/amd64 hosts. It uses the joined
+processor, Broadcaster and fabric from the pinned source above. Use a disposable
+host with Docker Engine 28.1 or later, Compose, passwordless `sudo`, Go 1.27.3,
+Python 3, `tcpdump` and `tshark` to run it directly.
+
+```sh
+bash infra/isi5/v008/run.sh out/v008-work out/v008-evidence
+python3 infra/isi5/v008/verify.py out/v008-evidence
+```
+
+The runner freezes the exact Extended Format bytes and their digest before
+submitting them to Broadcaster. A separate host capture records the TCP lane
+into the processor bridge. The offline verifier reconstructs the payload and
+requires one byte-identical delivery in the declared observation window. The
+result qualifies that infrastructure assertion. The full V008 vector requires
+the other declared predicates and SUT admission.
+
 ### Delivery-edge repair
 
 `multicast-listener-nack-repair.json` (ISI-5 V010) runs the gap tracker's tests

@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-12-02T04:35:41Z",
+  "digest": "sha256:bf126f0629b3bca8553a71d0f10519fda9ee1004960dad42ff918846942d718c",
+  "id": 15570592016,
+  "name": "isi5-v008-1-1",
+  "size_in_bytes": 1362,
+  "workflow_run": {
+    "head_branch": "codex/isi5-pr23",
+    "head_repository_id": 1373892812,
+    "head_sha": "63f237eadbd9a774c3ce704984a2db5b3a6ca026",
+    "id": 46810754486,
+    "repository_id": 1373892812
+  }
+}
