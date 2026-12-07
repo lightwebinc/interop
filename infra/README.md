@@ -284,6 +284,33 @@ the fabric carried the block. The offline controls reject a changed object, proo
 fetch, and classify a missing observation as BLOCKED. The result qualifies these infrastructure assertions;
 the full vectors need SUT admission.
 
+### Independent V010 repair-under-loss observation
+
+The [V010 workflow](../.github/workflows/isi5-v010-qualification.yml) runs repair under a declared loss twice
+on fresh Linux/amd64 hosts, from the same pinned source and with the same tools as the V008 one:
+
+```sh
+bash infra/isi5/v010/run.sh out/v010-work out/v010-evidence
+python3 infra/isi5/v010/verify.py out/v010-evidence
+```
+
+The runner freezes 116 Extended Format transactions. It submits 8 without loss, 100 under a 5 percent loss on
+IPv6 UDP into the delivery edge, applied with `tc` on the host side of the edge's fabric link, and 8 more
+without loss, so that every lost frame has a later one that exposes it. One host capture records the
+transaction lane into the processor bridge; another records the repair traffic on the fabric segment, upstream
+of the loss. The offline verifier requires four things:
+
+| Assertion | Requirement | Oracle |
+| --- | --- | --- |
+| Loss applied | The declared loss dropped at least one packet on the delivery edge's link | The kernel's queue statistics, read with `tc` before the loss is lifted |
+| Repair on the fabric | The delivery edge asked the retransmission endpoint for repair, and the endpoint answered and sent frames to the fabric again | The repair capture |
+| Each delivered once | The lane carried exactly the 116 frozen transactions, each once and unchanged, from the delivery edge | The lane capture |
+| All mined | The processor lists every transaction in a subtree of a block mined during the run | The processor's asset service |
+
+Delivery lanes are not impaired: repair belongs to the fabric segment. The offline controls reject a missing, a
+repeated and a changed transaction, and classify a run without dropped packets or without a lane observation as
+BLOCKED. The result qualifies these infrastructure assertions; the full vector needs SUT admission.
+
 ### Delivery-edge repair
 
 `multicast-listener-nack-repair.json` (ISI-5 V010) runs the gap tracker's tests
