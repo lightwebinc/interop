@@ -257,6 +257,33 @@ requires one byte-identical delivery in the declared observation window. The
 result qualifies that infrastructure assertion. The full V008 vector requires
 the other declared predicates and SUT admission.
 
+### Independent V009 proof-path observation
+
+The [V009 workflow](../.github/workflows/isi5-v009-qualification.yml) runs the proof path twice on fresh
+Linux/amd64 hosts, from the same pinned source and with the same tools as the V008 one:
+
+```sh
+bash infra/isi5/v009/run.sh out/v009-work out/v009-evidence
+python3 infra/isi5/v009/verify.py out/v009-evidence
+```
+
+The runner freezes the Extended Format bytes, waits out the processor bridge's start-up grace, submits to
+Broadcaster and mines one block. A host capture records everything Merkle Service exchanges over TCP, apart
+from its database and its message broker. The offline verifier requires four things:
+
+| Assertion | Requirement | Oracle |
+| --- | --- | --- |
+| V008 mined bytes | The mined transaction is the fixture's standard serialization and hashes to its txid; the processor lists it in the subtree, and the subtree in the block | The processor's RPC and asset services; the conversion from Extended Format is done by the verifier |
+| V009 objects from the fabric | Merkle Service fetched the mined block and its subtree from the proof bridge, and each body equals the processor's answer on the same route | The capture; the processor's asset service |
+| V009 proof root | Broadcaster reports the transaction mined in that block, and its merkle path computes the merkle root of the block header | The processor's RPC service; the path is computed by the verifier |
+| V009 fabric only | Merkle Service counted no libp2p announcement, and asked nothing but the proof bridge for anything that names the block or its subtree | Merkle Service's own metrics; the capture |
+
+The last assertion matters because the fabric-only configuration leaves Broadcaster a second route to a proof
+(see [ITCVE-2](../itcves/ITCVE-2/0.1.0/README.md#ready-restore-reset)): a mined proof alone does not show that
+the fabric carried the block. The offline controls reject a changed object, proof or transaction and a direct
+fetch, and classify a missing observation as BLOCKED. The result qualifies these infrastructure assertions;
+the full vectors need SUT admission.
+
 ### Delivery-edge repair
 
 `multicast-listener-nack-repair.json` (ISI-5 V010) runs the gap tracker's tests
