@@ -311,6 +311,37 @@ Delivery lanes are not impaired: repair belongs to the fabric segment. The offli
 repeated and a changed transaction, and classify a run without dropped packets or without a lane observation as
 BLOCKED. The result qualifies these infrastructure assertions; the full vector needs SUT admission.
 
+### Independent V011 overlay delivery observation
+
+The [V011 workflow](../.github/workflows/isi5-v011-qualification.yml) runs overlay delivery twice on fresh
+Linux/amd64 hosts, from the same pinned source and with the same tools as the V008 one, with the overlay tier
+added:
+
+```sh
+bash infra/isi5/v011/run.sh out/v011-work out/v011-evidence
+python3 infra/isi5/v011/verify.py out/v011-evidence
+```
+
+The runner has the processor mine a transaction, freezes its Atomic BEEF, and submits it to the publishing
+host's bridge on the BRC-22 route. One host capture records the delivery lane into the receiving bridge;
+another records everything the receiving host exchanges, in any protocol, its database included. The offline
+verifier requires five things:
+
+| Assertion | Requirement | Oracle |
+| --- | --- | --- |
+| Delivered on the lane | Before the repeat, the lane carried the frozen object exactly once, from the delivery edge | The lane capture |
+| Submitted to the engine | Every submission the receiving host was handed has the frozen object as its body, names the topic, and comes from its bridge; the first is answered with an admittance of output 0 | The host capture |
+| No other route | The two hosts exchanged no packet; nothing but the bridge and the observer asked the receiving host anything; it opened connections only to its bridge and its database, and never named the other host's database | The host capture |
+| Lookup | Before, neither host holds the output; after, both answer the same lookup with one output, whose BEEF holds the transaction | Each host's BRC-24 route |
+| A repeat admits nothing | Twenty seconds after a second submission both hosts still answer with one output | Each host's BRC-24 route |
+
+The receiving bridge names the topic to its engine as a comma-separated list of one, a form both engines read;
+BRC-22 specifies a JSON array. The verifier accepts either and reports which it saw. The offline controls reject
+a changed submission, a second lane delivery, a packet between the hosts, a mention of the other host's database
+and a second output, and classify a
+missing observation as BLOCKED. The result qualifies these infrastructure assertions; the full vector needs SUT
+admission.
+
 ### Delivery-edge repair
 
 `multicast-listener-nack-repair.json` (ISI-5 V010) runs the gap tracker's tests
