@@ -17,6 +17,8 @@ The [catalog](catalog.json) defines draft requirements, vector plans, references
 
 The [BRC-22 submit boundary vectors](../proposals/brc22-submit-boundary/0.1.0/README.md) are proposed as inputs to V002 and V006: request header encodings and the admittance response, each with its classification, clause and retained runtime observations. They change no vector of this version.
 
+The [BRC-24 lookup boundary vectors](../proposals/brc24-lookup-boundary/0.1.0/README.md) are proposed as inputs to V003 and V006 in the same form: the question a node accepts and the answer it returns, in JSON and in the octet-stream form, observed at runtime on go-overlay-services, on two releases of overlay-express and on go-sdk's client. They change no vector of this version either.
+
 ## Acceptance
 
 PASS requires every applicable mandatory vector to execute successfully in two clean repetitions with matching declared semantic projections. Reports include every matrix cell and attempted outcome. Prerequisites, applicability, and other outcomes follow the [common conformance model](../../../docs/conformance-model.md).

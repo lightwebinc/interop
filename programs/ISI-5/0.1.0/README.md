@@ -27,7 +27,7 @@ The [catalog](catalog.json) defines draft requirements, vector plans, references
 | ISI-5-R009 / ISI-5-V009 | Processor objects and proofs through the fabric | laboratory-profile | Component qualification passes on the joined configuration; scored vector remains draft |
 | ISI-5-R010 / ISI-5-V010 | Repair under declared loss on the joined path | laboratory-profile | Component qualification passes on the joined configuration; scored vector remains draft |
 | ISI-5-R011 / ISI-5-V011 | Overlay delivery between engines | laboratory-profile | Component qualification passes on the joined configuration; scored vector remains draft |
-| ISI-5-R012 / ISI-5-V012 | BRC-22 submission boundary | standard | Runtime observations retained for go-overlay-services; scored vector remains draft |
+| ISI-5-R012 / ISI-5-V012 | BRC-22 submission boundary | standard | Runtime observations retained for go-overlay-services and overlay-express; scored vector remains draft |
 
 V001 to V007 run in ITCVE-2's `harness` configuration and V008 to V011 in its
 `joined` configuration. V012 needs only the server or client under test and a

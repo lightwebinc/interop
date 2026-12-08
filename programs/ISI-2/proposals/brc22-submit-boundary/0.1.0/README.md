@@ -31,7 +31,14 @@ revision is the one ITCVE-1 1.1.0 selects.
   HTTP routes, under both `RegisterRoutes` and
   `RegisterRoutesWithErrorHandler`, in front of an engine that records the
   topics it is handed, and points the go-sdk client at the running server.
-- **overlay-express: source observations**, each with its file and line.
+- **overlay-express: source observations**, each with its file and line, and
+  the same observations at runtime. The harness
+  [`tests/tpnil/overlay-express`](https://github.com/lightwebinc/overlay-bridge/tree/002443549a36432836ac56b239dccf84be7c7636/tests/tpnil/overlay-express)
+  starts the released package's own `OverlayExpress` class in front of an
+  engine that records the topics it is handed, and sends the vectors through
+  its own `POST /submit` route. Releases 2.8.0 and 2.9.1 each give every
+  recorded result: plans `infra/plans/overlay-brc22-submit-boundary-express-2.8.0.json`
+  and `-2.9.1.json`, journals `journals/component-qualification/2026-12-08/`.
 - The run is retained as the component qualification
   `OVERLAY-BRC22-SUBMIT-BOUNDARY-GO`: plan
   `infra/plans/overlay-brc22-submit-boundary-go.json`, which names this
@@ -90,8 +97,7 @@ extension.
 | open-interpretation | Held out of scoring until a versioned laboratory interpretation fixes the expected result | Held out the same way |
 
 The vectors use only BRC-22's example topic names and carry no transaction
-data. Runtime observations of overlay-express would turn its source
-observations into runtime observations.
+data.
 
 ## Provenance
 
