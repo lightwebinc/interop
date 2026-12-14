@@ -21,8 +21,8 @@
     {
       "id": "REC-03",
       "reference": "ISI-4-payment-journeys@0.1.0 PAY-01, PAY-04",
-      "task": "Lose relay acknowledgement, redeliver and reconcile recipient credit with an authenticated receipt.",
-      "expected": "Original token redelivered, one durable credit before inbox acknowledgement, and one correctly signed receipt.",
+      "task": "Lose payment and receipt responses, refuse duplicates and recover inbox acknowledgement after restart.",
+      "expected": "One stored payment, one durable credit and one verified receipt. Retrying acknowledgement does not post again.",
       "roles": ["relay", "receiver", "receipt"]
     },
     {

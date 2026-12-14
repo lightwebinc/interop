@@ -58,8 +58,12 @@ export function createRecoverySelfTest(directory, ump = true) {
       save: { reference: 'grant', inputs: 20, outputs: 19, service: 3, recovered: 0, balanceDelta: -6 },
       revoke: { reference: 'remove', inputs: 18, outputs: 17, service: 3, recovered: 2, balanceDelta: -2 }
     },
-    relay: { originalToken: token, deliveries: [token, token], afterStoreTimeout: 'pending' },
-    receiver: { token, events: ['internalize', 'durable-read', 'acknowledge', 'receipt', 'duplicate-ignored'],
+    relay: { originalToken: token, attempts: [token, token], afterStoreTimeout: 'pending',
+      paymentWrites: ['stored-reply-lost', 'duplicate-refused'], receiptWrites: ['stored-reply-lost', 'duplicate-refused'],
+      storedPayments: 1, storedReceipts: 1 },
+    receiver: { token, events: ['internalize', 'durable-read', 'receipt-reply-lost', 'duplicate-refused',
+      'sender-readback-verified', 'receipt-saved', 'ack-failed', 'reopened', 'durable-read', 'acknowledge'],
+      ackAfterDuplicate: false, postsAfterRestart: 0, savedReceiptId: 'd019c04666c47a2b9e7b1bb68e91ba794cc08091e3da41789337b36e492a9001',
       credits: 1, restoredCredits: 1, amount: 25, identity: plan.recipient, txid, vout: 0 },
     receipt: {
       paymentDebits: [], senderDecision: 'verified', alteredDecision: 'rejected',

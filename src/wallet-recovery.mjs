@@ -176,14 +176,19 @@ function checksFor(vector, roles, plan, assertions) {
       expect('ledger.unreviewedDebits', []);
       break;
     case 'REC-03':
-      check('exact-token-redelivery', ['relay.originalToken', 'relay.deliveries', 'receiver.token'],
-        (token, delivered, accepted) => validHash(token) && accepted === token && equal(delivered, [token, token]));
+      check('exact-token-retry', ['relay.originalToken', 'relay.attempts', 'receiver.token'],
+        (token, attempts, accepted) => validHash(token) && accepted === token && equal(attempts, [token, token]));
       expect('relay.afterStoreTimeout', 'pending');
-      check('credit-before-acknowledgements', ['receiver.events'], events => {
-        const names = ['internalize', 'durable-read', 'acknowledge', 'receipt', 'duplicate-ignored'];
-        return Array.isArray(events) && events.length === names.length && names.every(name => events.includes(name)) &&
-          events[0] === 'internalize' && events[1] === 'durable-read';
-      });
+      expect('relay.paymentWrites', ['stored-reply-lost', 'duplicate-refused']);
+      expect('relay.receiptWrites', ['stored-reply-lost', 'duplicate-refused']);
+      expect('relay.storedPayments', 1);
+      expect('relay.storedReceipts', 1);
+      expect('receiver.events', ['internalize', 'durable-read', 'receipt-reply-lost', 'duplicate-refused',
+        'sender-readback-verified', 'receipt-saved', 'ack-failed', 'reopened', 'durable-read', 'acknowledge']);
+      expect('receiver.ackAfterDuplicate', false);
+      expect('receiver.postsAfterRestart', 0);
+      check('same-receipt', ['receiver.savedReceiptId', 'receipt.envelope'], (id, value) =>
+        validHash(id) && id === value.messageId);
       expect('receiver.credits', 1);
       expect('receiver.restoredCredits', 1);
       expect('receiver.amount', plan.amount);
