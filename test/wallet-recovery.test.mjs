@@ -51,6 +51,21 @@ test('seven independent projection checks, exact transaction output and signed v
   assert.throws(() => createRecoverySelfTest(f.directory), /already exists/);
 });
 
+test('a supported one-hour grant must enforce the same lifetime on reload', t => {
+  const f = fixture(t);
+  mutate(f, 'consent', o => { o.timedSpend = { outcome: 'saved', reloadedExpiry: 3600 }; });
+  mutate(f, 'ledger', o => { o.timedSpendTokens = 1; });
+  assert.equal(evaluate(f).overall, 'PASS');
+  mutate(f, 'consent', o => { o.timedSpend.reloadedExpiry = 0; });
+  assert.equal(evaluate(f).overall, 'FAIL');
+});
+
+test('an unavailable wire-size trace blocks admission evidence', t => {
+  const f = fixture(t);
+  mutate(f, 'relay', o => { delete o.oversize.wireBytes; });
+  assert.equal(evaluate(f).overall, 'BLOCKED');
+});
+
 test('optional UMP is explicitly excluded before collection, never a hidden PASS', t => {
   const f = fixture(t, false), result = evaluate(f);
   assert.equal(result.overall, 'PASS');
@@ -61,6 +76,24 @@ test('optional UMP is explicitly excluded before collection, never a hidden PASS
 });
 
 const faults = [
+  ['settlement', 'a rejected group posted its first member', o => o.rejectedGroupSubmissions.push(o.provenTxid)],
+  ['sender', 'an old decision released shared funds', o => { o.sharedReservation = 'released'; }],
+  ['sender', 'a retry hold also stopped proof polling', o => { o.heldRetry.proofReads = 0; }],
+  ['sender', 'a held retry posted again', o => o.heldRetry.posts.push(o.txid)],
+  ['sender', 'an unsubmitted invalid action was retained', o => o.invalidActionsRemaining.push('invalid')],
+  ['consent', 'basket insert permission widened to listing', o => { o.basket.list = 'allowed'; }],
+  ['consent', 'replaced prompt accepted stale approval', o => o.lateDecisions.push('approve')],
+  ['consent', 'replaced prompt accepted stale denial', o => o.lateDecisions.push('deny')],
+  ['consent', 'unrelated session lost', o => { o.unrelatedAfterFailedRevoke = 'revoked'; }],
+  ['consent', 'spending grant outlived review', o => { o.timedSpend.reloadedExpiry = 0; }],
+  ['ledger', 'unsupported spending lifetime persisted', o => { o.timedSpendTokens = 1; }],
+  ['relay', 'oversize payment signed', o => { o.oversize.signatures = 1; }],
+  ['relay', 'payload size omitted encryption', o => { o.oversize.wireBytes = o.oversize.limit; }],
+  ['relay', 'mined recovery switched subjects', o => { o.minedTxid = digest('different'); }],
+  ['receiver', 'unproven mined payment credited', o => { o.invalidProofCredits = 1; }],
+  ['device', 'stale presentation index won after rotation', o => { o.indexChecks[0].chosen = o.indexChecks[0].presentation; }],
+  ['device', 'only one direction of index rotation tested', o => o.indexChecks.pop()],
+  ['device', 'two distinct successors led to a write', o => o.conflict.writes.push('update')],
   ['sender', 'post-sign abort', o => o.abortedAfterSigning.push(o.txid)],
   ['sender', 'early input release', o => { o.inputsReleasedWhilePending = true; }],
   ['sender', 'duplicate approval', o => { o.approvals++; }],

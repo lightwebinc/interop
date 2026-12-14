@@ -41,6 +41,36 @@ and denied external requests before reusing a worker.
 | REC-06 | Commit two distinct revisions within the same second. Interrupt at the page boundary, resume and reconcile both revisions and available balance at the replica. An inactive owner's deferred request allows an unrelated payment to progress. Retrieve a verified parent without a write or broadcast, then withhold a parent to exercise the unresolved outcome. |
 | REC-07 | When selected, a second device rotates a credential and adds a profile. Offer only the final successor to the first device. Trace each verified predecessor back to its checkpoint. Exercise unrelated, rollback and missing-proof candidates separately. Refuse stale signing and preserve the prior checkpoint. Removing the selected profile requires an explicit new selection. |
 
+### Failure exercises within each vector
+
+Use separate resets for the following probes. A missing trace blocks the
+corresponding check. An empty event list requires observation from the
+start of the probe through restart and the next scheduled cycle.
+
+- **REC-01** — Prepare two distinct payments for delayed submission. Change
+  the second request before enqueue and run the scheduler. Neither member
+  may be posted. Cancel a locally invalid proposal before signing. On shared
+  storage, lose the response after handoff by the other participant and
+  verify the sender still holds the inputs. Pause rebroadcast, turn off
+  notifications and show that polling resolves the original mined transaction
+  without another submission.
+- **REC-02** — Grant insertion into one basket, approve a different basket,
+  then request listing in the first. Listing still needs a decision. Revoke
+  while a dialog is open, replace it and replay both late answers. Neither
+  may affect the replacement. A failed single-token removal preserves the
+  other session. Request a one-hour spending grant. A provider may decline
+  before writing, or enforce exactly 3,600 seconds on reload. Report expiry
+  relative to issuance in seconds, with null for a declined grant.
+- **REC-03** — Measure the final encrypted UTF-8 transport body, including its
+  encoded envelope, against the declared transport limit. Exercise one byte
+  over that limit before signing. No oversized intent may be signed or queued.
+  Separately, recover the same signed transaction after mining with a verified
+  proof and pruned parents. An invalid proof must produce zero credits.
+- **REC-07** — Offer the prior checkpoint on the presentation index and the
+  verified successor on the recovery index, then reverse the indexes. Both
+  runs select the successor. Supply conflicting descendants and verify the
+  prior checkpoint survives without a write.
+
 The sender and settlement observer supply independent fee projections. The
 evaluator recomputes the transaction ID by reversing double SHA-256 over the
 serialized subject, reads its indexed output and sums all output values. Mining

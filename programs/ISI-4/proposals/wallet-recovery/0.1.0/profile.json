@@ -7,21 +7,21 @@
     {
       "id": "REC-01",
       "reference": "ISI-4-payment-journeys@0.1.0 PAY-04, PAY-06",
-      "task": "Lose the signing response after admission, restart and recover. Cancel a separate unsigned action.",
+      "task": "Lose the signing response after admission, restart and recover. Cancel an unsigned action, reject a stale group and poll for proof during a retry hold.",
       "expected": "One original, no ambiguous abort, no second debit, truthful pending state and exact cost.",
       "roles": ["sender", "settlement"]
     },
     {
       "id": "REC-02",
       "reference": "ISI-4-payment-journeys@0.1.0 PAY-06",
-      "task": "Grant temporary grouped access with empty and funded wallets. Review payment, persistent grant and revocation separately.",
+      "task": "Grant temporary grouped access with empty and funded wallets. Check operation scope, stale decisions and spending lifetime. Review payment, persistent grant and revocation separately.",
       "expected": "No silent spending or permission leakage. Approved debits match independently observed fees and recovered value.",
       "roles": ["consent", "ledger"]
     },
     {
       "id": "REC-03",
       "reference": "ISI-4-payment-journeys@0.1.0 PAY-01, PAY-04",
-      "task": "Lose payment and receipt responses, refuse duplicates and recover inbox acknowledgement after restart.",
+      "task": "Check encrypted size and mined recovery, lose payment and receipt responses, refuse duplicates and recover inbox acknowledgement after restart.",
       "expected": "One stored payment, one durable credit and one verified receipt. Retrying acknowledgement does not post again.",
       "roles": ["relay", "receiver", "receipt"]
     },
@@ -49,7 +49,7 @@
     {
       "id": "REC-07",
       "reference": "ISI-6@0.1.0 V005, V007, V008",
-      "task": "Rotate a credential and change profiles on a second device. Present a singleton candidate with complete, unrelated and unavailable history.",
+      "task": "Rotate a credential and change profiles on a second device. Present a singleton candidate with complete, unrelated and unavailable history. Exercise stale and conflicting indexes.",
       "expected": "Only a proved successor advances the checkpoint. Stale writes and automatic identity changes are refused.",
       "roles": ["lineage", "device"]
     }

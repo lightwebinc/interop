@@ -40,28 +40,35 @@ export function createRecoverySelfTest(directory, ump = true) {
     sender: {
       events: ['prepared', 'approved', 'submitting', 'reply-lost', 'restarted', 'pending', 'reconciled'],
       abortedAfterSigning: [], inputsReleasedWhilePending: false, intent: plan.intent, attempts: [plan.intent], approvals: 1,
+      invalidActionsRemaining: [], sharedReservation: 'retained',
+      heldRetry: { proofReads: 1, posts: [], provenTxid: txid, pushEnabled: false },
       unsignedCancel: 'cancelled', unsignedActivity: [], beforeProof: 'pending', finalStatus: 'mined', retainedHex: originalHex, txid,
       quote: { reference: 'payment', amount: 25, locked: 0, service: 3, mining: 3, recovered: 0, debit: 31 }
     },
     settlement: {
+      rejectedGroupSubmissions: [], rejectedGroup: [digest('first queued payment'), digest('stale second member')],
       intent: plan.intent, unsignedSubmissions: [], cancelledDebits: [], provenTxid: txid, originalHex, submissions: [originalHex], debits: [txid], vout: 0,
       cost: { reference: 'payment', inputs: 100, outputs: 97, service: 3, recovered: 0, balanceDelta: -31 }
     },
     consent: {
+      basket: { insert: 'allowed', list: 'prompt' }, lateDecisions: [], revokedBeforeDialogClosed: true,
+      unrelatedAfterFailedRevoke: 'retained', timedSpend: { outcome: 'refused', reloadedExpiry: null },
       empty: session, funded: { ...session, spendPrompt: 'declined' }, persistedScopes: ['saved', 'removed'], staleQuote: 'rejected',
       save: { reference: 'grant', amount: 0, locked: 2, service: 3, mining: 1, recovered: 0, debit: 6 },
       revoke: { reference: 'remove', amount: 0, locked: 0, service: 3, mining: 1, recovered: 2, debit: 2 }
     },
     ledger: {
       empty: { accessDebits: [], storedTokens: [] }, funded: { accessDebits: [], storedTokens: [] },
-      declinedDebits: [], unreviewedDebits: [], staleQuoteSubmissions: [], savedTokenValues: [1, 1], removedTokenValues: [1, 1],
+      timedSpendTokens: 0, declinedDebits: [], unreviewedDebits: [], staleQuoteSubmissions: [], savedTokenValues: [1, 1], removedTokenValues: [1, 1],
       save: { reference: 'grant', inputs: 20, outputs: 19, service: 3, recovered: 0, balanceDelta: -6 },
       revoke: { reference: 'remove', inputs: 18, outputs: 17, service: 3, recovered: 2, balanceDelta: -2 }
     },
-    relay: { originalToken: token, attempts: [token, token], afterStoreTimeout: 'pending',
+    relay: {
+      oversize: { limit: 4194304, wireBytes: 4194305, signatures: 0, queued: 0 },
+      minedTxid: txid, minedParentsEmbedded: false, originalToken: token, attempts: [token, token], afterStoreTimeout: 'pending',
       paymentWrites: ['stored-reply-lost', 'duplicate-refused'], receiptWrites: ['stored-reply-lost', 'duplicate-refused'],
       storedPayments: 1, storedReceipts: 1 },
-    receiver: { token, events: ['internalize', 'durable-read', 'receipt-reply-lost', 'duplicate-refused',
+    receiver: { invalidProofCredits: 0, token, events: ['internalize', 'durable-read', 'receipt-reply-lost', 'duplicate-refused',
       'sender-readback-verified', 'receipt-saved', 'ack-failed', 'reopened', 'durable-read', 'acknowledge'],
       ackAfterDuplicate: false, postsAfterRestart: 0, savedReceiptId: 'd019c04666c47a2b9e7b1bb68e91ba794cc08091e3da41789337b36e492a9001',
       credits: 1, restoredCredits: 1, amount: 25, identity: plan.recipient, txid, vout: 0 },
@@ -89,7 +96,11 @@ export function createRecoverySelfTest(directory, ump = true) {
       { spends: checkpoint, creates: rotation, owner: plan.sender, proven: true },
       { spends: rotation, creates: candidate, owner: plan.sender, proven: true }
     ] },
-    device: { matches: [candidate], committed: candidate, selection: plan.profile, staleSigning: 'refused',
+    device: {
+      indexChecks: [
+        { presentation: checkpoint, recovery: candidate, chosen: candidate },
+        { presentation: candidate, recovery: checkpoint, chosen: candidate }
+      ], conflict: unresolved, matches: [candidate], committed: candidate, selection: plan.profile, staleSigning: 'refused',
       deletedSelection: 'unavailable', automaticSwitches: [], unrelated: unresolved, missingProof: unresolved, rollback: unresolved }
   };
   const write = (file, data) => {

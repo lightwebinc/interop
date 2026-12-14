@@ -128,6 +128,13 @@ function checksFor(vector, roles, plan, assertions) {
   const expect = (field, expected) => check(field, [field], value => equal(value, expected));
   switch (vector.id) {
     case 'REC-01':
+      check('stale-group', ['settlement.rejectedGroup', 'settlement.rejectedGroupSubmissions'],
+        (group, posts) => Array.isArray(group) && group.length === 2 && group.every(validHash) && group[0] !== group[1] && equal(posts, []));
+      expect('sender.sharedReservation', 'retained');
+      expect('sender.invalidActionsRemaining', []);
+      check('proof-during-hold', ['sender.heldRetry.proofReads', 'sender.heldRetry.posts', 'sender.heldRetry.provenTxid',
+        'sender.heldRetry.pushEnabled', 'settlement.provenTxid'], (reads, posts, proven, push, expected) =>
+        validAmount(reads) && reads > 0 && equal(posts, []) && push === false && proven === expected);
       expect('sender.events', ['prepared', 'approved', 'submitting', 'reply-lost', 'restarted', 'pending', 'reconciled']);
       expect('sender.abortedAfterSigning', []);
       expect('sender.inputsReleasedWhilePending', false);
@@ -151,6 +158,13 @@ function checksFor(vector, roles, plan, assertions) {
         observed.recovered === 0 && costMatches(quote, observed, plan.amount));
       break;
     case 'REC-02':
+      expect('consent.basket', { insert: 'allowed', list: 'prompt' });
+      expect('consent.lateDecisions', []);
+      expect('consent.revokedBeforeDialogClosed', true);
+      expect('consent.unrelatedAfterFailedRevoke', 'retained');
+      check('spend-lifetime', ['consent.timedSpend.outcome', 'consent.timedSpend.reloadedExpiry', 'ledger.timedSpendTokens'],
+        (outcome, expiry, count) => (outcome === 'refused' && expiry === null && count === 0) ||
+          (outcome === 'saved' && expiry === 3600 && count === 1));
       for (const state of ['empty', 'funded']) {
         expect('consent.' + state + '.scope', { origin: plan.origin, profile: plan.profile, peer: plan.recipient, access: 'session' });
         expect('consent.' + state + '.requests', ['protocol-one', 'protocol-two']);
@@ -176,6 +190,12 @@ function checksFor(vector, roles, plan, assertions) {
       expect('ledger.unreviewedDebits', []);
       break;
     case 'REC-03':
+      check('oversize-admission', ['relay.oversize.limit', 'relay.oversize.wireBytes', 'relay.oversize.signatures', 'relay.oversize.queued'],
+        (limit, size, signatures, queued) => validAmount(limit) && limit > 0 && validAmount(size) && size === limit + 1 &&
+          signatures === 0 && queued === 0);
+      check('mined-original', ['relay.minedTxid', 'relay.minedParentsEmbedded', 'settlement.provenTxid'],
+        (recovered, parents, proven) => validHash(proven) && recovered === proven && parents === false);
+      expect('receiver.invalidProofCredits', 0);
       check('exact-token-retry', ['relay.originalToken', 'relay.attempts', 'receiver.token'],
         (token, attempts, accepted) => validHash(token) && accepted === token && equal(attempts, [token, token]));
       expect('relay.afterStoreTimeout', 'pending');
@@ -232,6 +252,11 @@ function checksFor(vector, roles, plan, assertions) {
       check('verified-parent', ['storage.parent', 'replica.parent'], (a, b) => validHash(a) && a === b);
       break;
     case 'REC-07':
+      check('rotated-index', ['lineage.checkpoint', 'lineage.candidate', 'device.indexChecks'], (start, tip, observed) =>
+        equal(observed, [
+          { presentation: start, recovery: tip, chosen: tip },
+          { presentation: tip, recovery: start, chosen: tip }
+        ]));
       expect('lineage.changes', ['credential-rotation', 'profile-added']);
       check('single-successor', ['lineage.checkpoint', 'lineage.edges', 'lineage.candidate', 'device.matches', 'device.committed'],
         (start, edges, tip, matches, committed) => checkLineage(start, edges, tip, plan.sender) && equal(matches, [tip]) && tip === committed);
@@ -239,7 +264,7 @@ function checksFor(vector, roles, plan, assertions) {
       expect('device.staleSigning', 'refused');
       expect('device.deletedSelection', 'unavailable');
       expect('device.automaticSwitches', []);
-      for (const fault of ['unrelated', 'missingProof', 'rollback']) {
+      for (const fault of ['unrelated', 'missingProof', 'rollback', 'conflict']) {
         check(fault, ['lineage.checkpoint', 'device.' + fault], (checkpoint, state) =>
           equal(state, { retained: checkpoint, writes: [], status: 'unresolved' }));
       }
