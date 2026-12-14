@@ -1,0 +1,57 @@
+{
+  "id": "ISI-4-wallet-recovery@0.1.0",
+  "status": "PROPOSED",
+  "origin": "laboratory-profile",
+  "networkBoundary": "controlled-services-only",
+  "vectors": [
+    {
+      "id": "REC-01",
+      "reference": "ISI-4-payment-journeys@0.1.0 PAY-04, PAY-06",
+      "task": "Lose the signing response after admission, restart and recover. Cancel a separate unsigned action.",
+      "expected": "One original, no ambiguous abort, no second debit, truthful pending state and exact cost.",
+      "roles": ["sender", "settlement"]
+    },
+    {
+      "id": "REC-02",
+      "reference": "ISI-4-payment-journeys@0.1.0 PAY-06",
+      "task": "Grant temporary grouped access with empty and funded wallets. Review payment, persistent grant and revocation separately.",
+      "expected": "No silent spending or permission leakage. Approved debits match independently observed fees and recovered value.",
+      "roles": ["consent", "ledger"]
+    },
+    {
+      "id": "REC-03",
+      "reference": "ISI-4-payment-journeys@0.1.0 PAY-01, PAY-04",
+      "task": "Lose relay acknowledgement, redeliver and reconcile recipient credit with an authenticated receipt.",
+      "expected": "Original token redelivered, one durable credit before inbox acknowledgement, and one correctly signed receipt.",
+      "roles": ["relay", "receiver", "receipt"]
+    },
+    {
+      "id": "REC-04",
+      "reference": "ISI-4-payment-journeys@0.1.0 PAY-05",
+      "task": "Deliver to a legacy peer with no signed receipt capability.",
+      "expected": "Legacy payment succeeds once, with no required receipt or inference of credit from a relay acknowledgement.",
+      "roles": ["legacySender", "legacyReceiver"]
+    },
+    {
+      "id": "REC-05",
+      "reference": "ISI-4-payment-journeys@0.1.0 PAY-04",
+      "task": "Drop a paid HTTP response and recover using the original proof under the same authenticated purchase.",
+      "expected": "Original outcome restored once, unrelated principal and order refused, no replacement transaction.",
+      "roles": ["application", "merchant"]
+    },
+    {
+      "id": "REC-06",
+      "reference": "ISI-3@0.1.0 V002, V003, V004",
+      "task": "Interrupt a subsecond sync page, resume, and defer an inactive owner ahead of an independent payment.",
+      "expected": "Every committed revision and balance restored, second payment progresses, proof retrieval causes no write or send.",
+      "roles": ["storage", "replica"]
+    },
+    {
+      "id": "REC-07",
+      "reference": "ISI-6@0.1.0 V005, V007, V008",
+      "task": "Rotate a credential and change profiles on a second device. Present a singleton candidate with complete, unrelated and unavailable history.",
+      "expected": "Only a proved successor advances the checkpoint. Stale writes and automatic identity changes are refused.",
+      "roles": ["lineage", "device"]
+    }
+  ]
+}
