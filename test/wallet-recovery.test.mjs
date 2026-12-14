@@ -129,14 +129,14 @@ for (const [role, name, change] of faults) {
   });
 }
 
-test('receipt is bound to the network and DER signature even when the envelope ID is recomputed', t => {
+for (const network of ['test', 'ttn']) test(network + ' receipt is bound to the network even if the envelope ID is recomputed', t => {
   const f = fixture(t);
-  f.plan.network = 'ttn';
+  f.plan.network = network;
   rebind(f);
   const { sender, recipient, intent, amount } = f.plan;
   const { txid, vout } = readJson(filename(f, observation(f, 'receiver').projection)).values;
   mutate(f, 'receipt', o => {
-    o.envelope.messageId = digest(JSON.stringify([o.envelope.inbox, 'ttn', intent, sender, recipient, txid, vout, amount]));
+    o.envelope.messageId = digest(JSON.stringify([o.envelope.inbox, network, intent, sender, recipient, txid, vout, amount]));
   });
   const receipt = evaluate(f).outcomes.find(o => o.id === 'REC-03');
   assert.equal(receipt.assertions.find(a => a.id.endsWith('recipient-signature')).status, 'FAIL');

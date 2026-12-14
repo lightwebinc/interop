@@ -62,6 +62,7 @@ of the following array serialized by compact JSON in UTF-8, with no newline.
 ["wallet-payment-receipts-v1", network, intent, sender, recipient, txid, vout, amount]
 ```
 
+Use the exact network tag `main`, `test` or `ttn`.
 The inbox is `wallet-payment-receipts-v1`. Its message ID is that SHA-256
 digest in lower-case hex. The return envelope reverses sender and recipient.
 The observer normalizes the DER signature to lower-case hex. The evaluator

@@ -18,7 +18,7 @@ const planSchema = object({
   claim: { enum: ['LAB_SELF_TEST_ONLY', 'ENGINEERING_OBSERVATION_ONLY'] },
   profileHash: hash, oracleHash: hash, senderSha256: hash, receiverSha256: hash,
   observerSha256: hash, environmentSha256: hash, platform: id, publicBroadcast: { const: false },
-  network: { enum: ['main', 'testnet', 'ttn'] }, ump: { type: 'boolean' },
+  network: { enum: ['main', 'test', 'ttn'] }, ump: { type: 'boolean' },
   sender: key, recipient: key, receiptKey: key,
   intent: { type: 'string', pattern: '^wallet-payment-v1-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' },
   amount, order: id, origin: id, profile: id
