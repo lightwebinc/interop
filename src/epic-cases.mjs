@@ -55,7 +55,9 @@ const addressed = {
     'duplicateNestedMixedOptionsRejected', 'changedSelectionRejected', 'wrongPriceRejected',
     'optionRaceAndPolicyRefusal', 'uncertifiedModeAndCrossSchemeRejected', 'exactTermsAndSignature',
     'sealedDisclosureIsolation', 'viewerReplayAndWrongOpeningRejected', 'publicMutualConsent',
-    'lostKeyNoPublicFallback', 'privateIntroductionAcrossRestart', 'idempotentCodeAndScopedConsent'
+    'lostKeyNoPublicFallback', 'privateIntroductionAcrossRestart', 'idempotentCodeAndScopedConsent',
+    'wrongIntroductionAccountRejected', 'wrongIntroductionViewingKeyRejected',
+    'changedTermsInvalidatePublicConsent', 'withheldConsentPreventsRegistration'
   ]
 };
 const byProfile = {
@@ -79,7 +81,8 @@ const byProfile = {
     swap: ['tokenForTokenTokenForBsvAndBsvForToken', 'swappedAssetRejected', 'changedOutputRejected',
       'excessAssetRejected', 'spentFundingRejected', 'partialFillRejected', 'secondTakerRejected',
       'makerCrashAfterCountersign', 'exactTwoLegRecoveryAfterLostResponse', 'missingAdmissionPending',
-      'deliveryCapBeforeSignature', 'exactTwoDeliveryBodies', 'wrongBeneficiaryAckRejected', 'originalDeadlineEnforced']
+      'deliveryCapBeforeSignature', 'exactTwoDeliveryBodies', 'changedTakerRejected',
+      'substitutedReservationDeadlineRejected', 'originalDeadlineEnforced']
   },
   auction: {
     auction: ['verifiedLotProvenance', 'conflictingRaises', 'exactSatoshiRefund', 'wrongAssetOrCustodyRejected',
@@ -111,7 +114,10 @@ const privacy = {
     'venueMismatchRejected', 'advisoryThresholdAndSplitWindow', 'unboundLegacyAndUnavailableConversion',
     'independentConsentBothDirections', 'crossSessionCrossVerifierAndCrossPolicyReplayRejected',
     'expiredChallengeRejected', 'noUnintendedDisclosureInArtifacts', 'policyEnvelopeAndNestedBinding',
-    'policyPollAndRestart', 'noReservationBeforeConsent', 'firstReadyReservesAtMostOnce']
+    'policyPollAndRestart', 'noReservationBeforeConsent', 'firstReadyReservesAtMostOnce',
+    'exactPolicyRequiredWireVector', 'flattenedRequestRejected', 'byteStringOrBareNonceRejected',
+    'changedResponseAtSameRevisionRejected', 'changedDisclosureJsonWhitespaceRejected',
+    'weakerPolicyReplayRejected', 'changedSubjectAtSameVerifierRejected']
 };
 const overlay = {
   overlay: ['issuanceAndSpendWithoutReplacement', 'duplicateSubmissions', 'spentResultWithdrawn',
@@ -127,6 +133,10 @@ export function requiredEpicCases({ profile, role, mode }) {
     ...(hasEndpoint && ['issuer', 'payer', 'receiver', 'facilitator', 'taker'].includes(role) ? endpoint : {}),
     ...(['bsv-invoice', '1color-invoice'].includes(name) ? addressed : {}),
     ...byProfile[name],
+    ...(name === 'swap-offer' && mode === 'facilitated' ? {
+      facilitatedSwap: ['ownerReadSizeBoundBeforeSignature', 'unauthorizedJobReadRejected', 'expiredRecoveredJobRejected',
+        'bothInboxIdsFromFinalBeef', 'wrongBeneficiaryAckRejected']
+    } : {}),
     ...(name === 'crowdfund' && mode === 'basic' ? {
       crowdfundingBasic: ['disjointSetsEachCreateExactPayout', 'onlyEachSetsOwnFundsConsumed',
         'assemblerRejectsExcessFee', 'additionalInputsCannotChangeCommittedPledge']

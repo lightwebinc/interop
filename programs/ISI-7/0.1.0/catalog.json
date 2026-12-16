@@ -16,7 +16,7 @@
       "requirementId": "ISI-7-R001",
       "title": "Verified registration, encoding, and discovery",
       "origin": "standard",
-      "reference": "https://github.com/bsv-blockchain/BRCs/blob/ffb467beb43af74a5e2bc2cb81089108853ac35f/payments/0265.md#L431-L435",
+      "reference": "https://github.com/bsv-blockchain/BRCs/blob/7879b16bcf4f1dac49a7c79111ea8edbf27ae7bb/payments/0265.md#L431-L435",
       "applicability": "For each admitted scope as applicable under BRC-265 \u00a7\u00a72\u20134 and 9. Require the encoding and discovery assertions.",
       "executable": false,
       "preconditions": [
@@ -44,7 +44,7 @@
       "requirementId": "ISI-7-R002",
       "title": "Exact profile settlement, cancellation, and proof",
       "origin": "standard",
-      "reference": "https://github.com/bsv-blockchain/BRCs/blob/ffb467beb43af74a5e2bc2cb81089108853ac35f/payments/0265.md#L140-L148",
+      "reference": "https://github.com/bsv-blockchain/BRCs/blob/7879b16bcf4f1dac49a7c79111ea8edbf27ae7bb/payments/0265.md#L113-L240",
       "applicability": "For each admitted scope as applicable under BRC-265 \u00a7\u00a75\u20136 and 9. Require the profile-specific and settlement assertions.",
       "executable": false,
       "preconditions": [
@@ -72,7 +72,7 @@
       "requirementId": "ISI-7-R003",
       "title": "Authenticated checkout and beneficiary trust",
       "origin": "standard",
-      "reference": "https://github.com/bsv-blockchain/BRCs/blob/ffb467beb43af74a5e2bc2cb81089108853ac35f/payments/0265.md#L335-L346",
+      "reference": "https://github.com/bsv-blockchain/BRCs/blob/7879b16bcf4f1dac49a7c79111ea8edbf27ae7bb/payments/0265.md#L335-L363",
       "applicability": "For each admitted scope as applicable under BRC-265 \u00a7\u00a76\u20137 and 9.1. Require the endpoint and disclosure assertions.",
       "executable": false,
       "preconditions": [
@@ -100,14 +100,14 @@
       "requirementId": "ISI-7-R004",
       "title": "Autonomous recovery and journal lifecycle",
       "origin": "standard",
-      "reference": "https://github.com/bsv-blockchain/BRCs/blob/ffb467beb43af74a5e2bc2cb81089108853ac35f/payments/0265.md#L445-L449",
-      "applicability": "For each admitted scope as applicable under BRC-265 \u00a7\u00a78\u20139.1. Require the crashRecovery and endpoint assertions.",
+      "reference": "https://github.com/bsv-blockchain/BRCs/blob/7879b16bcf4f1dac49a7c79111ea8edbf27ae7bb/payments/0265.md#L445-L449",
+      "applicability": "For each admitted scope as applicable under BRC-265 \u00a7\u00a76.3\u20136.5 and 9.1. Require the crashRecovery, fulfillment and endpoint assertions.",
       "executable": false,
       "preconditions": [
         "Freeze the exact role, profile, mode, source, artifact, runtime, case, inputs, independent oracle and two implementation identities before execution."
       ],
       "steps": [
-        "Execute the crashRecovery and endpoint assertions in the controlled network and retain the two independently observed transcripts."
+        "Execute the crashRecovery, fulfillment and endpoint assertions in the controlled network and retain the two independently observed transcripts."
       ],
       "expected": [
         "Each killed process recovers the same payment without a client retry or duplicate credit, including after restore and failover."
@@ -128,7 +128,7 @@
       "requirementId": "ISI-7-R005",
       "title": "Overlay admission and synchronization",
       "origin": "standard",
-      "reference": "https://github.com/bsv-blockchain/BRCs/blob/ffb467beb43af74a5e2bc2cb81089108853ac35f/payments/0265.md#L423",
+      "reference": "https://github.com/bsv-blockchain/BRCs/blob/7879b16bcf4f1dac49a7c79111ea8edbf27ae7bb/payments/0265.md#L423",
       "applicability": "For each admitted scope as applicable under BRC-265 \u00a7\u00a73 and 9. Require the overlay assertions.",
       "executable": false,
       "preconditions": [
@@ -156,7 +156,7 @@
       "requirementId": "ISI-7-R006",
       "title": "Production scope authentication and status changes",
       "origin": "standard",
-      "reference": "https://github.com/bsv-blockchain/BRCs/blob/ffb467beb43af74a5e2bc2cb81089108853ac35f/payments/0265.md#L369-L381",
+      "reference": "https://github.com/bsv-blockchain/BRCs/blob/7879b16bcf4f1dac49a7c79111ea8edbf27ae7bb/payments/0265.md#L369-L381",
       "applicability": "For each admitted scope as applicable under BRC-265 \u00a7\u00a78.1 and 9.1. Require the certification assertions.",
       "executable": false,
       "preconditions": [

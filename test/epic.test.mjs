@@ -7,14 +7,28 @@ import { test } from 'node:test';
 import { ROOT } from '../src/core.mjs';
 import { digest, hashJson } from '../src/json.mjs';
 import { requiredEpicCases } from '../src/epic-cases.mjs';
-import { assessEpicEvidence, createEpicReview, loadDocument } from '../src/epic-evidence.mjs';
+import { BRC_REVISION, assessEpicEvidence, createEpicReview, loadDocument } from '../src/epic-evidence.mjs';
 import { issueEpicRegister } from '../src/epic-publication.mjs';
 import { ISI, assessEpicEnvelope, makeEpicEnvelope, trustFromPublicKey } from '../src/epic-register.mjs';
 
 const vector = loadDocument(path.join(ROOT, 'fixtures/epic/register-vector.json'));
 const time = vector.now;
 const scope = { ...vector.scope };
-const brcRevision = 'ffb467beb43af74a5e2bc2cb81089108853ac35f';
+
+test('ISI-7 catalog, assessment and publication use the same merged BRC-265 revision', t => {
+  const catalog = loadDocument(path.join(ROOT, 'programs/ISI-7/0.1.0/catalog.json'));
+  assert.equal(`${catalog.id}@${catalog.version}`, ISI);
+  assert.equal(catalog.vectors.length, 6);
+  for (const { reference } of catalog.vectors) {
+    assert.equal(reference.split('#')[0],
+      `https://github.com/bsv-blockchain/BRCs/blob/${BRC_REVISION}/payments/0265.md`);
+  }
+  const directory = buildEvidence(t, 'LAB_SELF_TEST_ONLY');
+  const file = path.join(directory, 'plan.json');
+  fs.writeFileSync(file, JSON.stringify({ ...loadDocument(file), brcRevision: '1'.repeat(40) }));
+  assert.throws(() => assessEpicEvidence(directory), /BRC-265 revision/);
+});
+
 function keys(epoch) {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   return {
@@ -61,19 +75,19 @@ test('an authenticated same-epoch fork or malformed signed document is rejected'
   assert.throws(() => assessEpicEnvelope(signedMalformed, anchor, null, time), /Duplicate JSON member|Duplicate JSON key/);
 });
 
-function buildEvidence(test, claim, mutateCase = null) {
+function buildEvidence(test, claim, mutateCase = null, target = scope) {
   // Temporary, synthetic wire data exercises both assessment branches. No SUT ran.
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'tpnil-epic-self-test-'));
   test.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const plan = {
-    schema: 'tpnil-epic-plan@1', isi: ISI, claim, brcRevision, scope, frozenAt: time - 30,
+    schema: 'tpnil-epic-plan@1', isi: ISI, claim, brcRevision: BRC_REVISION, scope: target, frozenAt: time - 30,
     environment: { network: 'isolated-regtest', scheme: 'epic-unsafe', publicBroadcast: false, digest: digest('environment') },
     oracle: { organization: 'oracle', artifactDigest: digest('oracle') },
     components: {}, implementations: []
   };
   ['subject', 'counterpart'].forEach((group, index) => {
     plan.implementations.push({
-      artifactDigest: index === 0 ? scope.artifactDigest : digest('counterpart'),
+      artifactDigest: index === 0 ? target.artifactDigest : digest('counterpart'),
       sourceFamily: group, organization: group, platform: 'backend', device: 'isolated-service',
       runtimeDigest: digest(group + ' runtime'), collectorDigest: digest(group + ' collector')
     });
@@ -92,7 +106,7 @@ function buildEvidence(test, claim, mutateCase = null) {
       return { path: name, sha256: digest(bytes), size: bytes.length };
     };
     const cases = {};
-    for (const [id, predicates] of Object.entries(requiredEpicCases(scope))) {
+    for (const [id, predicates] of Object.entries(requiredEpicCases(target))) {
       const observed = Object.fromEntries(predicates.map(predicate => [predicate, true]));
       const comparable = ['encoding', 'settlement', 'addressedInvoice', 'disclosure'].includes(id);
       cases[id] = {
@@ -113,6 +127,30 @@ function buildEvidence(test, claim, mutateCase = null) {
   });
   return directory;
 }
+
+test('EPIC requires independent observations for introduction, disclosure and swap recovery', t => {
+  const checks = [
+    ['bsv-invoice', 'payer', 'public', 'addressedInvoice', 'changedTermsInvalidatePublicConsent'],
+    ['1color-invoice', 'payer', 'sealed', 'addressedInvoice', 'wrongIntroductionViewingKeyRejected'],
+    ['bsv-pay', 'verifier', 'disclosure', 'disclosure', 'changedDisclosureJsonWhitespaceRejected'],
+    ['swap-offer', 'taker', 'direct', 'swap', 'substitutedReservationDeadlineRejected'],
+    ['swap-offer', 'facilitator', 'facilitated', 'facilitatedSwap', 'bothInboxIdsFromFinalBeef']
+  ];
+  for (const [name, role, mode, group, predicate] of checks) {
+    const target = { ...scope, role, mode, profile: 'https://brc.dev/epic/v1/' + name };
+    const directory = buildEvidence(t, 'LAB_SELF_TEST_ONLY', (cases, index) => {
+      if (name === 'swap-offer') {
+        assert.equal(Object.hasOwn(cases, 'facilitatedSwap'), mode === 'facilitated');
+        assert.ok(cases.swap.observed.deliveryCapBeforeSignature && cases.swap.observed.exactTwoDeliveryBodies);
+      }
+      assert.ok(cases[group].observed[predicate]);
+      if (index === 1) cases[group].observed[predicate] = null;
+    }, target);
+    const report = assessEpicEvidence(directory);
+    assert.equal(report.overall, 'BLOCKED');
+    assert.deepEqual(report.outcomes.filter(row => row.status === 'BLOCKED').map(row => row.predicate), [predicate]);
+  }
+});
 
 test('EPIC assessment verifies independent transcripts and detects a missing durability assertion or changed raw file', t => {
   const blocked = buildEvidence(t, 'LAB_SELF_TEST_ONLY', (cases, index) => {
@@ -147,7 +185,7 @@ test('EPIC issuance is serialized, requires independent exact evidence, preserve
   const approvalFile = path.join(evidencePath, 'approvals.json');
   fs.writeFileSync(approvalFile, JSON.stringify(approvals));
   const policy = {
-    schema: 'tpnil-epic-publication-policy@1', isi: ISI, approvedBrcRevision: brcRevision,
+    schema: 'tpnil-epic-publication-policy@1', isi: ISI, approvedBrcRevision: BRC_REVISION,
     reviewers: reviewers.map(({ privateKey, ...reviewer }) => reviewer)
   };
   let independentCheckpoint = null;
@@ -157,6 +195,8 @@ test('EPIC issuance is serialized, requires independent exact evidence, preserve
     return issued;
   };
 
+  assert.throws(() => issue(snapshot(1), root, null, { ...policy, approvedBrcRevision: '1'.repeat(40) }),
+    /publication policy/);
   fs.mkdirSync(path.join(state, '.publication.lock'));
   assert.throws(() => issue(snapshot(1)), /EEXIST/);
   fs.rmdirSync(path.join(state, '.publication.lock'));

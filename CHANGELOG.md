@@ -2,6 +2,8 @@
 
 ## 0.6.0 candidate — optional wallet profile semantics
 
+- Add the draft ISI-7@0.1.0 EPIC program against merged BRC-265, including independent evidence assessment, review, signed register tooling and a synthetic register fixture. Activation remains pending.
+
 - Add opt-in ISI-6@0.1.0 with ten UMP/profile continuity flows, independent of core ISI-4 acceptance.
 - Add digest-bound engineering observation evaluation, a labelled synthetic pack and seeded regression tests; no native SUT result or certification is issued.
 - Add v0.2 catalog/index schemas and preserve original v0.1 contracts and historical program artifacts.

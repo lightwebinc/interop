@@ -13,7 +13,8 @@ const TRANSCRIPT_SCHEMA = 'tpnil-epic-transcript@1';
 const REPORT_SCHEMA = 'tpnil-epic-assessment@1';
 const REVIEW_SCHEMA = 'tpnil-epic-review@1';
 const POLICY_SCHEMA = 'tpnil-epic-publication-policy@1';
-const STANDARD_SHA = /^[0-9a-f]{40}$/u;
+// ISI-7 freezes the same BRC-265 revision in the catalog, assessment and signing policy.
+export const BRC_REVISION = '7879b16bcf4f1dac49a7c79111ea8edbf27ae7bb';
 const claims = new Set(['LAB_SELF_TEST_ONLY', 'SUT_EVALUATION']);
 const platforms = new Set(['backend', 'desktop', 'browser', 'ios', 'android']);
 const devices = new Set(['native-os', 'physical-device', 'virtual-device', 'isolated-service', 'browser-engine']);
@@ -39,9 +40,9 @@ function implementation(entry) {
 function reviewPlan(plan) {
   const { schema, isi, claim, brcRevision, scope, environment, oracle, frozenAt, components, implementations } =
     exact(plan, ['schema', 'isi', 'claim', 'brcRevision', 'scope', 'environment', 'oracle', 'frozenAt', 'components', 'implementations']);
-  ensure(schema === PLAN_SCHEMA && isi === ISI && claims.has(claim) &&
-    typeof brcRevision === 'string' && brcRevision.length === 40 && STANDARD_SHA.test(brcRevision) &&
-    isInteger(frozenAt), 'Invalid EPIC assessment plan');
+  ensure(schema === PLAN_SCHEMA && isi === ISI && claims.has(claim) && isInteger(frozenAt),
+    'Invalid EPIC assessment plan');
+  ensure(brcRevision === BRC_REVISION, 'EPIC assessment must use the ISI-7 BRC-265 revision');
   validateScope(scope);
   const { network, scheme, publicBroadcast, digest: runtimeDigest } =
     exact(environment, ['network', 'scheme', 'publicBroadcast', 'digest']);
@@ -146,8 +147,7 @@ export function createEpicReview(directory, reviewerId, keyBytes) {
 
 export function checkPublicationPolicy(policy, anchor) {
   const { schema, isi, approvedBrcRevision, reviewers } = exact(policy, ['schema', 'isi', 'approvedBrcRevision', 'reviewers']);
-  ensure(schema === POLICY_SCHEMA && isi === ISI && typeof approvedBrcRevision === 'string' &&
-    approvedBrcRevision.length === 40 && STANDARD_SHA.test(approvedBrcRevision) &&
+  ensure(schema === POLICY_SCHEMA && isi === ISI && approvedBrcRevision === BRC_REVISION &&
     Array.isArray(reviewers) && reviewers.length >= 2, 'Invalid EPIC publication policy');
   for (const reviewer of reviewers) {
     const { id, organization, publicKey } = exact(reviewer, ['id', 'organization', 'publicKey']);
