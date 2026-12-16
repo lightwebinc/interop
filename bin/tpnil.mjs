@@ -13,6 +13,7 @@ import { archiveRuntimeQualification, verifyRuntimeQualification } from '../src/
 import { archiveReferenceQualification, verifyReferenceQualification } from '../src/reference-qualification.mjs';
 import { archiveSynthesisStackQualification, verifySynthesisStackQualification } from '../src/synthesis-stack-qualification.mjs';
 import { paymentMatrix } from '../src/payment-journeys.mjs';
+import { evaluateWalletRecoveryFiles } from '../src/wallet-recovery.mjs';
 import { evaluateWalletProfileFiles } from '../src/wallet-profiles.mjs';
 import { requiredEpicCases } from '../src/epic-cases.mjs';
 import { assessEpicEvidence, assessmentDigest, createEpicReview, loadDocument } from '../src/epic-evidence.mjs';
@@ -27,6 +28,7 @@ try {
     const matrix = paymentMatrix();
     result = args.length ? { ...matrix, cells: undefined } : matrix;
   }
+  else if (command === 'evaluate-wallet-recovery' && args.length === 3) result = evaluateWalletRecoveryFiles(...args);
   else if (command === 'evaluate-wallet-profiles' && args.length === 3) result = evaluateWalletProfileFiles(...args);
   else if (command === 'epic-cases' && args.length === 1) {
     const scope = loadDocument(args[0]);
@@ -114,7 +116,7 @@ try {
     const actual = hash.digest('hex');
     if (actual !== args[1]) throw new Error('Artifact digest mismatch');
     result = { sha256: actual, size, verified: true };
-  } else throw new Error('Usage: tpnil check | evaluate-wallet-profiles <plan> <record> <evidence-root> | payment-matrix [--summary] | qualify-standards | demo [new-directory] | verify <journal> | replay <journal> | verify-prefix <old> <new> | verify-artifact <file> <sha256> | review-intake <record> <artifact> | run-qualification <plan> <artifact-root> <output> <runner-id> | verify-qualification <output> | archive-native-qualification <plan> <evidence> <output> | verify-native-qualification <output> | run-component-qualification <plan> <source-root> <output> <runner-id> | verify-component-qualification <output> | archive-runtime-qualification <profile> <runtime-manifest> <result> <output> | verify-runtime-qualification <output> | archive-reference-qualification <result> <output> | verify-reference-qualification <output> | archive-synthesis-stack <source> <output> | verify-synthesis-stack <output> | epic-cases <scope> | epic-assess <evidence> | epic-review <evidence> <reviewer-id> <review-key> | epic-trust <public-key> <minimum-epoch> | epic-verify <envelope> <anchor> <checkpoint|-> | epic-issue <state> <policy> <anchor> <previous-anchor|-> <checkpoint|-> <key> <candidate> <evidence-root>');
+  } else throw new Error('Usage: tpnil check | evaluate-wallet-recovery <plan> <record> <evidence-root> | evaluate-wallet-profiles <plan> <record> <evidence-root> | payment-matrix [--summary] | qualify-standards | demo [new-directory] | verify <journal> | replay <journal> | verify-prefix <old> <new> | verify-artifact <file> <sha256> | review-intake <record> <artifact> | run-qualification <plan> <artifact-root> <output> <runner-id> | verify-qualification <output> | archive-native-qualification <plan> <evidence> <output> | verify-native-qualification <output> | run-component-qualification <plan> <source-root> <output> <runner-id> | verify-component-qualification <output> | archive-runtime-qualification <profile> <runtime-manifest> <result> <output> | verify-runtime-qualification <output> | archive-reference-qualification <result> <output> | verify-reference-qualification <output> | archive-synthesis-stack <source> <output> | verify-synthesis-stack <output> | epic-cases <scope> | epic-assess <evidence> | epic-review <evidence> <reviewer-id> <review-key> | epic-trust <public-key> <minimum-epoch> | epic-verify <envelope> <anchor> <checkpoint|-> | epic-issue <state> <policy> <anchor> <previous-anchor|-> <checkpoint|-> <key> <candidate> <evidence-root>');
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 } catch (error) {
   process.stderr.write(`TPNIL ERROR: ${error.message}\n`);
