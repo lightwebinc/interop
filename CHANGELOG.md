@@ -2,6 +2,8 @@
 
 ## 0.6.0 candidate — optional wallet profile semantics
 
+- Add the draft ISI-7@0.1.0 EPIC program against merged BRC-265, including independent evidence assessment, review, signed register tooling and a synthetic register fixture. Activation remains pending.
+
 - Add opt-in ISI-6@0.1.0 with ten UMP/profile continuity flows, independent of core ISI-4 acceptance.
 - Add digest-bound engineering observation evaluation, a labelled synthetic pack and seeded regression tests; no native SUT result or certification is issued.
 - Add v0.2 catalog/index schemas and preserve original v0.1 contracts and historical program artifacts.
@@ -11,6 +13,8 @@
 - Add an observer for ISI-5 V009's proof path and V008's mined bytes (`infra/isi5/v009/`), in the shape of the V008 one: a capture of Merkle Service's exchanges with the proof bridge and with the processor, judged offline against the processor's own interfaces. Record in ITCVE-2 that the fabric-only configuration leaves Broadcaster a second route to a proof, which the observer tells apart. Retain two contributor-operated observations.
 - Add an observer for ISI-5 V010's repair under declared loss (`infra/isi5/v010/`), in the shape of the V008 one: captures of the transaction lane and of the repair traffic on the fabric, with the kernel's count of dropped packets, judged offline against 116 frozen transactions and the processor's listings. Retain two contributor-operated observations.
 - Add an observer for ISI-5 V011's overlay delivery (`infra/isi5/v011/`), in the shape of the V008 one: captures of the delivery lane and of the receiving host's traffic, judged offline against the frozen object and each host's lookup route, with no packet allowed between the hosts. Retain two contributor-operated observations.
+- Propose the optional ISI-4 wallet recovery profile 0.1.0 with seven replayable vectors spanning payments, permissions, storage and opt-in profile continuity. Add a signed synthetic fixture and an offline evaluator. Existing program selection, payment inventory and results remain unchanged. No migration is required.
+
 - Add ISI-5 0.1.0, multicast transaction and object delivery, with twelve draft vectors, and its environment ITCVE-2 0.1.0. Retain twenty component qualifications: fourteen for the multicast harness, one for the BRC-22 submit boundary, four for the portable joined configuration (V008 to V011 with its ready and restore conditions), and one for the delivery edge's repair. Add the Teranode regtest profile TPNIL-TERANODE-REGTEST-2 (Teranode v0.16.0) for the joined configuration. The joined runs observe byte identity on the transaction, subtree and block lanes, and V010 runs on shard-listener v1.36.1. Register both in the program index, schemas and repository check.
 - Add ITCVE-1 1.1.0 with independent TypeScript/Go Overlay, ChainTracks and Wallet Storage selection, pinned native dependencies, authenticated mixed-component tests, fault/recovery checks, wallet/Android configuration and CI evidence. Historical profiles and results remain fixed.
 
