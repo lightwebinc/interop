@@ -2,6 +2,8 @@
 
 ## 0.6.0 candidate — optional wallet profile semantics
 
+- Add the draft ISI-7@0.1.0 EPIC program against merged BRC-265, including independent evidence assessment, review, signed register tooling and a synthetic register fixture. Activation remains pending.
+
 - Add opt-in ISI-6@0.1.0 with ten UMP/profile continuity flows, independent of core ISI-4 acceptance.
 - Add digest-bound engineering observation evaluation, a labelled synthetic pack and seeded regression tests; no native SUT result or certification is issued.
 - Add v0.2 catalog/index schemas and preserve original v0.1 contracts and historical program artifacts.
@@ -9,6 +11,8 @@
 ## Unreleased
 
 - Add ITCVE-2 0.2.0 and select it from ISI-5 0.1.0: the harness lock pins the base image of every compiled image by digest, the joined configuration runs current releases with BSV Broadcaster's watchdog off, and Docker Engine 28.1 is the stated minimum. Retain sixteen component qualifications at this version: the twelve fabric plans and the four joined plans. Clear the base image blocker on V001 to V006. ITCVE-2 0.1.0 and its retained runs are unchanged.
+- Propose the optional ISI-4 wallet recovery profile 0.1.0 with seven replayable vectors spanning payments, permissions, storage and opt-in profile continuity. Add a signed synthetic fixture and an offline evaluator. Existing program selection, payment inventory and results remain unchanged. No migration is required.
+
 - Add ISI-5 0.1.0, multicast transaction and object delivery, with twelve draft vectors, and its environment ITCVE-2 0.1.0. Retain twenty component qualifications: fourteen for the multicast harness, one for the BRC-22 submit boundary, four for the portable joined configuration (V008 to V011 with its ready and restore conditions), and one for the delivery edge's repair. Add the Teranode regtest profile TPNIL-TERANODE-REGTEST-2 (Teranode v0.16.0) for the joined configuration. The joined runs observe byte identity on the transaction, subtree and block lanes, and V010 runs on shard-listener v1.36.1. Register both in the program index, schemas and repository check.
 - Add ITCVE-1 1.1.0 with independent TypeScript/Go Overlay, ChainTracks and Wallet Storage selection, pinned native dependencies, authenticated mixed-component tests, fault/recovery checks, wallet/Android configuration and CI evidence. Historical profiles and results remain fixed.
 
