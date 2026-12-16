@@ -12,6 +12,28 @@ node bin/tpnil.mjs payment-matrix > out/payment-matrix.json
 The matrix reports unexecuted cells as BLOCKED. It is independent of the retained
 eight-vector ToDo results and does not qualify any wallet for payments.
 
+## Replay an interrupted payment
+
+The [wallet recovery proposal](../programs/ISI-4/proposals/wallet-recovery/0.1.0/README.md)
+tests a lost signing reply, temporary permissions, reviewed costs, signed and
+legacy recipient paths, an interrupted HTTP purchase, storage replay and
+optional UMP continuity. Generate a new local synthetic pack and compare its
+offline replay with the original result.
+
+```sh
+mkdir -p out
+node scripts/create-wallet-recovery-self-test.mjs out/recovery > out/recovery-result.json
+node bin/tpnil.mjs evaluate-wallet-recovery out/recovery/plan.json out/recovery/record.json out/recovery > out/recovery-replay.json
+cmp out/recovery-result.json out/recovery-replay.json
+node --test test/wallet-recovery.test.mjs
+```
+
+The generator requires a new directory. Its signed fixture and outcomes
+carry `LAB_SELF_TEST_ONLY`. For an independently collected engineering pack,
+pass its frozen plan, record and evidence directory to the same evaluator.
+Review the individual outcomes, including BLOCKED and FAIL, even on a
+successful replay. This command makes no network request.
+
 ## Application source checks
 
 Two source plans run actual application code and its existing source tests:
